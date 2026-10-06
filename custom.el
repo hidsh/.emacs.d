@@ -30,17 +30,18 @@
                            evil-cleverparens evil-collection evil-extra-operator
                            evil-numbers evil-smartparens expand-region
                            fennel-mode flycheck flycheck-indicator flycheck-nim
-                           flycheck-posframe fontawesome fringe-helper gist
-                           git-gutter git-gutter-fringe go-translate
-                           google-translate guide-key-tip hide-mode-line hiwin
-                           ido-yes-or-no json-mode kconfig-mode langdoc lsp-mode
-                           lsp-ui marginalia markdown-mode migemo mode-line-bell
-                           neotree nim-mode nodejs-repl orderless org-bullets
-                           org-tree-slide paredit persistent-scratch popper
-                           prescient pulsar quickrun rainbow-delimiters
-                           rainbow-mode rust-mode shift-number slime smart-jump
-                           smartparens super-save swap-buffers symbol-overlay
-                           tabbar telephone-line treesit-auto undo-fu
+                           flycheck-posframe flymake-collection fontawesome
+                           fringe-helper gist git-gutter git-gutter-fringe
+                           go-translate google-translate guide-key-tip
+                           hide-mode-line hiwin ido-yes-or-no json-mode
+                           kconfig-mode langdoc lsp-mode lsp-ui marginalia
+                           markdown-mode migemo mode-line-bell neotree nim-mode
+                           nodejs-repl orderless org-bullets org-tree-slide
+                           paredit persistent-scratch popper prescient pulsar
+                           quickrun rainbow-delimiters rainbow-mode rust-mode
+                           shift-number slime smart-jump smartparens super-save
+                           swap-buffers symbol-overlay tabbar telephone-line
+                           tempel tempel-collection treesit-auto undo-fu
                            use-package v-mode vertico vterm web-beautify
                            web-mode wgrep-ag yaml-mode yasnippet yasnippet-capf))
  '(package-vc-selected-packages
