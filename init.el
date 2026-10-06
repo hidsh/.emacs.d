@@ -1390,7 +1390,8 @@ That is, a string used to represent it on the tab bar."
   (define-key evil-motion-state-map "?" #'evil-search-backward)
   (define-key evil-motion-state-map (kbd ":") #'nop)        ; unmap :
   (define-key evil-motion-state-map (kbd ";") #'evil-ex)    ; works as :
-  (define-key evil-motion-state-map "f" #'avy-goto-char-timer)
+  (define-key evil-motion-state-map "f" #'avy-goto-char-in-line-timer)
+  (define-key evil-motion-state-map "F" #'avy-goto-char-timer)
   (define-key evil-motion-state-map (kbd "4") #'my-end-of-line)
   (define-key evil-motion-state-map (kbd "0") #'my-beginning-of-line)
 

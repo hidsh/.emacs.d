@@ -1648,6 +1648,21 @@ not to prompt for input and return t."
     (flymake-mode flymake-active-p)))
 
 ;; ----------------------------------------------------------------------
+;; https://www.reddit.com/r/emacs/comments/15f41le/comment/jub9j5l/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1
+(defun avy-goto-char-in-line-timer (arg)
+  (interactive "P")
+  (let ((avy-all-windows nil))
+    (cl-letf (((symbol-function 'avy--find-visible-regions)
+               (lambda (&rest args) `((,(pos-bol) . ,(pos-eol))))))
+      (avy-goto-char-timer arg))))
+
+;; (define-key evil-motion-state-map "f" #'avy-goto-char-in-line-timer)
+
+(setq avy-timeout-seconds 0.7)
+
+;; ----------------------------------------------------------------------
+
+;; ----------------------------------------------------------------------
 (defun my-split-window-right ()
   (interactive)
   (split-window-right)
