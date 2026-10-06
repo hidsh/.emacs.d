@@ -817,7 +817,7 @@
 ;; ----------------------------------------------------------------------
 (use-package saveplace
   :disabled
-  :defer
+  :defer t
   :config
   (setq save-place-file "~/.emacs.d/.emacs-places")
   (save-place-mode t)                                     ; Enable save-place
@@ -5767,7 +5767,10 @@ increment."
 
 ;; ----------------------------------------------------------------------
 ;; open files via `emacsclient %1' from yazi
-(server-start)
+(use-package server
+  :defer t
+  :config
+  (server-mode))
 
 ;; ----------------------------------------------------------------------
 ;; after startup
