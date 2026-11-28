@@ -4977,6 +4977,32 @@ file local variable `yas-table', rather than
   )
 
 ;; ----------------------------------------------------------------------
+(use-package toml-ts-mode
+  :config
+  ;; lang servers
+  (with-eval-after-load 'eglot
+    (add-to-list 'eglot-server-programs
+                 '((toml-mode-generic-mode toml-ts-mode) . ("taplo" "lsp" "stdio"))))
+
+  (add-hook 'toml-ts-mode-hook #'eglot-ensure)
+  )
+
+;; ----------------------------------------------------------------------
+(use-package markdown-mode
+  :mode (("\\.md\\'" . gfm-mode)
+         ("\\.markdown\\'" . gfm-mode))
+  :config
+  (setq truncate-lines nil)
+
+  ;; lang servers
+  (with-eval-after-load 'eglot
+    (add-to-list 'eglot-server-programs
+                 '(gfm-mode . ("marksman" "server"))))
+
+  (add-hook 'gfm-mode-hook #'eglot-ensure)
+  )
+
+;; ----------------------------------------------------------------------
 (use-package eldoc-box
   ;; :disabled t
   ;; :hook ((eglot-managed-mode . eldoc-box-hover-at-point-mode)
