@@ -4841,12 +4841,27 @@ file local variable `yas-table', rather than
          (prog-mode . eldoc-box-hover-mode)
          (prog-mode . corfu-mode)
          (prog-mode . eglot-ensure)
+         (eglot-managed-mode . my-fix-eglot-semantic-face-hook-func)
          (eglot-managed-mode . my-fix-eglot-prog-hook-func)
          (minibuffer-setup . my-fix-eglot-minibuffer-hook-func)
          (rust-ts-mode . my-eglot-settings-func-rust)
          )
 
   :init
+  (defvar my-fix-eglot-semantic-face-done nil)
+  (defun my-fix-eglot-semantic-face-hook-func ()
+    (unless my-fix-eglot-semantic-face-done
+      (setq my-fix-eglot-semantic-face-done t)
+      (run-with-idle-timer
+       0.5 nil
+       (lambda (buf)
+         (when (buffer-live-p buf)
+           (with-current-buffer buf
+             (when (bound-and-true-p eglot-semantic-tokens-mode)
+               (eglot-semantic-tokens-mode -1)
+               (eglot-semantic-tokens-mode 1)))))
+       (current-buffer))))
+
   (defun my-fix-eglot-prog-hook-func ()
     "Prevent confricting with eglot and electric-indent in prog-mode"
     ;; check details --> ```M-x toggle-debug-on-error``` yourself!!

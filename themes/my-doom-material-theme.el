@@ -205,6 +205,8 @@ Can be an integer to determine the exact padding."
    ;; font-lock
    (font-lock-keyword-face :foreground yellow)
    (font-lock-variable-name-face :foreground cyan)
+   (eglot-semantic-interface :foreground green :slant 'italic)
+   (eglot-semantic-defaultLibrary :foreground 'unspecified :weight 'bold)
 
    ;; echo-area
    (echo-face :foreground teal)

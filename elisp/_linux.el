@@ -48,6 +48,7 @@
   ;(set-default-font (myfont 'default)) ;; ~26.3
   ;; (set-frame-font (myfont 'default))	;; 27.2~
   (set-frame-font "Cica-15")	;; 27.2~
+  (set-face-attribute 'default nil :family "Cica")  ;; for :slant 'italic
   ;; (set-frame-font "Utatane-12")	;; 27.2~    ;; Utataneにするとisearchでwrong type argument: arrayp, nilが出る
   ;; (set-frame-font "Input MonoLight-11" nil t)	;; 27.2~
 
