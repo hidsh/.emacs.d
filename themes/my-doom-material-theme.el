@@ -195,6 +195,7 @@ Can be an integer to determine the exact padding."
 ;; (fringe :background base2)
    ;; (fringe :background base3)
    (fringe :foreground base7 :background base3)
+   (shadow :foreground base7)
 
    ;; selection (region)
    (region :foreground black :background teal)
