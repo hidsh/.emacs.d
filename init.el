@@ -4838,7 +4838,7 @@ file local variable `yas-table', rather than
   ;; :disabled t
   :hook (
          ;; (rust-ts-mode . eglot-ensure)     ;; rust: need `rustup component add rust-analyzer` in terminal
-         (prog-mode . eldoc-box-hover-mode)
+         ;; (prog-mode . eldoc-box-hover-mode)
          (prog-mode . corfu-mode)
          (prog-mode . eglot-ensure)
          (eglot-managed-mode . my-fix-eglot-semantic-face-hook-func)
@@ -4880,9 +4880,13 @@ file local variable `yas-table', rather than
   (add-hook 'minibuffer-exit-hook
             (lambda () (setq gc-cons-threshold 800000)))      ;; 100 MB --> 800kB
 
-  (setq eglot-ignored-server-capabilities
-        '( :inlayHintProvider)      ;; disabled because this feature modifies .rs buffer on-the-fly arbitrarily, sucks!
-        )
+  ;; to visualize trait in .rs, enabled in server-capability,
+  ;; and cared in rust-ts-mode
+  ;;
+  ;; (setq eglot-ignored-server-capabilities
+  ;;       '( :inlayHintProvider)      ;; disabled because this feature modifies .rs buffer on-the-fly arbitrarily, sucks!
+  ;;       )
+
 
   ;; other settings
   (setq eglot-events-buffer-config '(:size 0 :format full))
