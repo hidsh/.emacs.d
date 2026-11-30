@@ -1,0 +1,35 @@
+;;; -*- coding:utf-8-unix; mode:emacs-lisp -*-
+
+;; ---------------------
+fundamental-mode ;; Available everywhere
+
+(today (format-time-string "%Y-%m-%d")
+       :ann "Today's date"
+       :doc "Insert today's date")
+
+;; ---------------------
+emacs-lisp-mode
+(-- ";; ---------------------")
+(defk-evil "(define-key evil-" p "-state-map (kbd \"" p "\") '" p ")")
+(usep "(use-package " p n> ":config" n> n> ")")
+(lambda "(lambda (" p ")" n> r> ")")
+
+
+;; ---------------------
+rust-ts-mode
+(-- "// ---------------------")
+(\# "#[" p "(" p ")]")
+(\#deri "#[derive(" p ")]")
+(\#derd "#[derive(Debug)]\n")
+(\#dead "#![allow(dead_code)]\n")
+(impl-for "impl " p " for " p " {\n" p "}\n")
+(pl "println!(\"{" p "}\", " p ");\n")
+(dp "dp!(" p ");\n")
+
+;; ---------------------
+html-ts-mode
+(-- "<!-- " p " -->")
+
+;; ---------------------
+sh-mode
+(-- "# ---------------------")

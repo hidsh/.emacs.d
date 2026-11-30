@@ -422,7 +422,8 @@ end-of-buffer signals; pass the rest to the default handler."
          (delete-char -1))
         ((evil-emacs-state-p)
          (delete-char -1))
-        (t (help))))
+        ;; (t (help))))
+        (t (nop t))))
 
 ;; ----------------------------------------------------------------------
 
@@ -1657,8 +1658,7 @@ not to prompt for input and return t."
       (avy-goto-char-timer arg))))
 
 ;; (define-key evil-motion-state-map "f" #'avy-goto-char-in-line-timer)
-
-(setq avy-timeout-seconds 0.7)
+;; (setq avy-timeout-seconds 0.7)
 
 ;; ----------------------------------------------------------------------
 
