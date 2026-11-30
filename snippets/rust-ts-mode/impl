@@ -1,9 +1,0 @@
-# -*- mode: snippet; yas-table: rust-ts-mode -*-
-# name: impl
-# key: im
-# --
-impl {
-    fn $1($2) ${3:-> }{
-        $0
-    }
-}
