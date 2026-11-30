@@ -4730,6 +4730,40 @@ file local variable `yas-table', rather than
 )
 
 ;; ----------------------------------------------------------------------
+(use-package tempel
+  ;; :bind (("M-," . tempel-complete)     ;; chooser
+         ;; ("M-." . tempel-insert))      ;; expander
+  :config
+  ;; (defun tempel-setup-capf ()
+  ;;   (add-to-list 'completion-at-point-functions #'tempel-complete t))
+  ;; (add-hook 'prog-mode-hook 'tempel-setup-capf)
+  ;; (add-hook 'rust-ts-mode-hook 'tempel-setup-capf)
+
+  (defun my-tempel-adv-fun (orig-fun)
+    "Hide child frame for eldoc-box from tempel-next/-previous"
+    (let ((eldoc-visible-p (eldoc-box--frame-visible-p)))
+      (when eldoc-box-visible-p
+        (eldoc-box-quit-frame))
+      (funcall orig-fun)))
+  ;; (advice-add 'tempel-next     :around #'my-tempel-adv-fun)
+  ;; (advice-add 'tempel-previous :around #'my-tempel-adv-fun)
+
+  ;; (define-key tempel-map (kbd "TAB") 'tempel-next)
+  ;; (define-key tempel-map (kbd "S-TAB") 'tempel-previous)
+  ;; (define-key tempel-map (kbd "<escape>") 'tempel-done)
+
+  ;; (evil-define-key 'insert rust-ts-mode-map (kbd "M-,") #'tempel-expand)  ;; chooser
+  ;; (evil-define-key 'insert rust-ts-mode-map (kbd "M-,") #'tempel-complete)  ;; chooser
+  ;; (evil-define-key 'insert rust-ts-mode-map (kbd "M-.") #'tempel-insert)    ;; chooser
+
+  (define-key evil-insert-state-map (kbd "M-,") #'tempel-complete)  ;; chooser
+  (define-key evil-insert-state-map (kbd "M-.") #'tempel-insert)    ;; expander
+
+  (use-package tempel-collection
+    :load-path "elisp/tempel-collection")
+  )
+
+;; ----------------------------------------------------------------------
 (use-package eee
   :disabled t
   ;; Requirements:
