@@ -4882,7 +4882,7 @@ file local variable `yas-table', rather than
          )
 
   :init
-  (defvar my-fix-eglot-semantic-face-done nil)
+  (defvar-local my-fix-eglot-semantic-face-done nil)
   (defun my-fix-eglot-semantic-face-hook-func ()
     (unless my-fix-eglot-semantic-face-done
       (setq my-fix-eglot-semantic-face-done t)
