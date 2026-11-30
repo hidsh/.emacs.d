@@ -203,7 +203,8 @@ Can be an integer to determine the exact padding."
    (isearch :inherit 'lazy-highlight :foreground 'unspecified :background highlight-dark)
 
    ;; font-lock
-   (font-lock-comment-delimiter-face :weight 'bold)     ;; for show-paren-match
+   (font-lock-comment-face :foreground comments)
+   (font-lock-comment-delimiter-face :inherit 'font-lock-comment-face :weight 'bold)     ;; for show-paren-match
    (font-lock-keyword-face :foreground yellow)
    (font-lock-variable-name-face :foreground cyan)
    (eglot-semantic-interface :foreground green :slant 'italic)
