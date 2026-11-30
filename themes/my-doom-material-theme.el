@@ -203,6 +203,7 @@ Can be an integer to determine the exact padding."
    (isearch :inherit 'lazy-highlight :foreground 'unspecified :background highlight-dark)
 
    ;; font-lock
+   (font-lock-comment-delimiter-face :weight 'bold)     ;; for show-paren-match
    (font-lock-keyword-face :foreground yellow)
    (font-lock-variable-name-face :foreground cyan)
    (eglot-semantic-interface :foreground green :slant 'italic)
@@ -230,10 +231,10 @@ Can be an integer to determine the exact padding."
 
    ;; paren
    ;; (show-paren-match :background black)
-   ;; (show-paren-match :background "#3A537E")
-   (show-paren-match :box `(:line-width (-1 . -1) :color "yellow") :bold nil)
-   (paren-face-match :foreground 'unspecified :background dark-yellow)
-   (sp-show-pair-match-face :background dark-yellow)
+   ;; (show-paren-match :background "#2A537E")
+   (show-paren-match :box `(:line-width (-1 . -1) :color "yellow") :weight 'bold) ;; ok
+   ;; (paren-face-match :foreground 'unspecified :background dark-yellow)
+   ;; (sp-show-pair-match-face :background dark-yellow)
 
    ;; --- plugin faces -------------------
    ;; emacs

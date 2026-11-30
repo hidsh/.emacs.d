@@ -3871,8 +3871,8 @@ targets."
     ;; (evil-cleverparens-mode +1)
     ;; TODO: need to mod keymaps e.g., M-i, u in evil-normal-state
 
-    (evil-local-set-key 'normal (kbd "g b") 'flymake-goto-next-error)
-    (evil-local-set-key 'normal (kbd "g t") 'flymake-goto-prev-error)
+    (evil-local-set-key 'normal (kbd "t m") 'flymake-goto-next-error)
+    (evil-local-set-key 'normal (kbd "t M") 'flymake-goto-prev-error)
     )
 
   ;; (defun my/newline-and-indent ()
@@ -4947,6 +4947,14 @@ file local variable `yas-table', rather than
 )
 
 ;; ----------------------------------------------------------------------
+;; for eglot-x-expand-macro in rust
+(use-package eglot-x
+  :after eglot
+  :load-path "elisp/eglot-x"
+  :config
+  (eglot-x-setup))
+
+;; ----------------------------------------------------------------------
 (use-package lsp-proxy
   :disabled t
   :load-path "~/.emacs.d/lsp-proxy"
@@ -4989,8 +4997,33 @@ file local variable `yas-table', rather than
   (add-hook 'rust-ts-mode-hook #'(lambda ()
       (evil-local-set-key 'insert (kbd "RET") 'my-newline-and-indent)))
 
-  ;; fix rust-run
-  (use-package rust-mode)               ;; rust-run is in rust-mode
+  ;; use font-lock-comment-delimiter-face in rust-ts-mode
+  (add-hook 'rust-ts-mode-hook
+            (lambda ()
+              (font-lock-add-keywords
+               nil
+               '(("\\(//\\|/\\*\\|\\*/\\)" 1 'font-lock-comment-delimiter-face prepend)))))
+
+  ;; to visualize trait in .rs, via `eglot-semantic-interface-face' in theme
+  (add-hook 'eglot-managed-mode-hook
+            (lambda ()
+              (eglot-inlay-hints-mode -1)))
+
+  ;; (defun my-eglot-format-buffer ()
+  ;;   (when (y-or-n-p "format? ")
+  ;;     (eglot-format-buffer)))
+
+  ;; (add-hook 'rust-ts-mode-hook
+  ;;           (lambda ()
+  ;;             ;; (add-hook 'before-save-hook #'my-eglot-format-buffer nil t)))
+  ;;             (add-hook 'before-save-hook #'eglot-format-buffer nil t)))
+
+  ;; use `rust-run' in rust-mode
+  (use-package rust-mode
+    :config
+    (setq rust-cargo-default-arguments "-q")
+    )
+
   :bind (:map rust-ts-mode-map
               ("C-c C-c" . rust-run))   ;; rather than quickrun
   )
