@@ -1329,12 +1329,22 @@ That is, a string used to represent it on the tab bar."
     (message "Copied whole buffer to kill-ring"))
 
   ;; ----------
-(defun my-evil-beginning/end-of-buffer ()
+  (defun my-evil-beginning/end-of-buffer ()
     (interactive)
     (goto-char (cond ((bobp) (point-max))
-                     (t (point-min)))))
-  ;; (define-key evil-motion-state-map (kbd "g g") #'my-evil-beginning/end-of-buffer)
+                     (t (point-min))))
+    (goto-char (line-beginning-position)))
 
+  ;; ----------
+(defun my-evil-goto-char (c)
+ "Move point to the next closest character C, or invoke `avy-goto-char'"
+  (interactive "c?")
+  (let ((pt (point)))
+    (ignore-errors (evil-find-char 1 c))
+    (when (= pt (point))
+      (ignore-errors (evil-find-char-backward 1 c))
+      (when (= pt (point))
+        (avy-goto-char c)))))
 
   ;; ----------
   ;; motion-state-map (normal + vilual)
@@ -1381,17 +1391,16 @@ That is, a string used to represent it on the tab bar."
   (define-key evil-motion-state-map (kbd "M-w") #'my-forward-word)
   ;; (define-key evil-motion-state-map (kbd "g g") #'my-evil-beginning-of-buffer)
   ;; (define-key evil-motion-state-map (kbd "g e") #'my-evil-end-of-buffer)
-  ;; (define-key evil-motion-state-map (kbd "g p") #'flymake-goto-prev-error)
-  ;; (define-key evil-motion-state-map (kbd "g n") #'flymake-goto-next-error)
-  (define-key evil-motion-state-map (kbd "g h") 'evil-jump-backward)
+  ;; (define-key evil-motion-state-map (kbd "g h") 'evil-jump-backward)
   ;; (define-key evil-motion-state-map (kbd "Y") #'my-evil-yank-whole-buffer)
   (define-key evil-motion-state-map (kbd "TAB") #'evil-indent-line)
   (define-key evil-motion-state-map "/" #'evil-search-forward)
   (define-key evil-motion-state-map "?" #'evil-search-backward)
   (define-key evil-motion-state-map (kbd ":") #'nop)        ; unmap :
   (define-key evil-motion-state-map (kbd ";") #'evil-ex)    ; works as :
-  (define-key evil-motion-state-map "f" #'avy-goto-char-in-line-timer)
+  (define-key evil-motion-state-map "f" #'my-evil-goto-char)
   (define-key evil-motion-state-map "F" #'avy-goto-char-timer)
+  (define-key evil-motion-state-map (kbd "g g") #'my-evil-beginning/end-of-buffer)
   (define-key evil-motion-state-map (kbd "4") #'my-end-of-line)
   (define-key evil-motion-state-map (kbd "0") #'my-beginning-of-line)
 
@@ -1408,6 +1417,7 @@ That is, a string used to represent it on the tab bar."
   (define-key evil-normal-state-map (kbd "M-i") nil)
   (define-key evil-normal-state-map (kbd "g p") nil)        ; evil-paste-after-cursor-after
   (define-key evil-normal-state-map (kbd "C-r") nil)        ; evil-redo
+  (define-key evil-normal-state-map (kbd "C-t") 'my-evil-swap-chars)
   (define-key evil-normal-state-map (kbd "U")   #'evil-redo)
   (define-key evil-normal-state-map (kbd "M-p") 'consult-yank-pop)
   ;; (define-key evil-normal-state-map (kbd "SPC") #'evil-force-normal-state)
@@ -1423,7 +1433,6 @@ That is, a string used to represent it on the tab bar."
   (define-key evil-normal-state-map (kbd "g k") #'git-gutter:previous-hunk)
   (define-key evil-normal-state-map (kbd "g s") #'git-gutter:popup-hunk)        ;; git diff
   (define-key evil-normal-state-map (kbd "g r") #'git-gutter:revert-hunk)       ;; git unstage
-  (define-key evil-normal-state-map (kbd "g u") #'git-gutter:revert-hunk)       ;; git unstage
   (define-key evil-normal-state-map (kbd "g a") #'git-gutter:stage-hunk)        ;; git add
   ;; (define-key evil-normal-state-map (kbd "g p") #'what-cursor-position)         ;; g a --> g p
   (define-key evil-normal-state-map (kbd "t") nil)  ;; at first, need to disable "t XXX"
@@ -1434,7 +1443,7 @@ That is, a string used to represent it on the tab bar."
   (define-key evil-normal-state-map (kbd "t t") #'eglot-find-typeDefinition)
   (define-key evil-normal-state-map (kbd "A") #'nop)                 ; unmap A
   (define-key evil-normal-state-map (kbd "a") #'evil-append-line)    ; works as A
-  (define-key evil-normal-state-map (kbd "1 1") #'show-overlay-and-prop-and-face-at)
+  (define-key evil-normal-state-map (kbd "1 1") #'show-overlay-and-prop-and-face-at-point)
   (define-key evil-normal-state-map (kbd "' a") #'my-copy-whole-buffer)
   (define-key evil-normal-state-map "x" 'delete-forward-char)       ; "x" command without kill-new
   (define-key evil-normal-state-map "X" 'delete-backward-char)      ; "X" command without kill-new
