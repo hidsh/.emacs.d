@@ -1470,6 +1470,18 @@ That is, a string used to represent it on the tab bar."
   (evil-define-key 'normal image-mode-map (kbd "o") #'image-decrease-size)
   (evil-define-key 'normal image-mode-map (kbd "0") #'image-transform-fit-both)
 
+  ;; my spc-map
+  (defvar spc-map (make-sparse-keymap)
+    "Custom SPC leader keymap.")
+
+  ;; (define-key spc-map (kbd "f") #'find-file)
+  ;; (define-key spc-map (kbd "b") #'switch-to-buffer)
+  ;; (define-key spc-map (kbd "k") #'kill-current-buffer)
+
+  ;; normal / motion ステートの SPC に割り当て
+  (evil-define-key '(normal motion) 'global (kbd "SPC") spc-map)
+
+  ;; macrostep
   ;; (add-to-list 'evil-emacs-state-modes 'macrostep-mode)
 
   ;; ;; not work, fixme
