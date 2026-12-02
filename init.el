@@ -2250,7 +2250,12 @@ alternative, you can run `embark-export' from commands like `M-x' and
 ;; ----------------------------------------------------------------------
 (use-package embark
   :bind (:map embark-general-map
-           ("?" . embark-keymap-help))
+           ("?" . embark-keymap-help)
+           ("M-e" . embark-export)
+           ("M-E" . nil)
+           ("w" . nil)                  ;; embark-copy-as-kill)
+           ("y" . embark-copy-as-kill)
+           )
   :config
   ;; (setq embark-help-key "h")
 
@@ -2258,10 +2263,6 @@ alternative, you can run `embark-export' from commands like `M-x' and
   (set-face-foreground 'embark-collect-group-title        (face-foreground 'font-lock-comment-face))
   (set-face-foreground 'embark-collect-group-separator    (face-foreground 'font-lock-comment-face))
   (set-face-foreground 'embark-verbose-indicator-shadowed (face-foreground 'font-lock-comment-face))
-
-  ;; (define-key embark-general-map "E" nil)   ;; embark-export
-  (define-key embark-general-map (kbd "M-e") 'embark-export)
-  (define-key embark-general-map (kbd "y") 'embark-copy-as-kill)
 
   ;; re-define
   (defvar-keymap embark-file-map        ;; todo remove duplicates
