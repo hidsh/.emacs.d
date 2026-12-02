@@ -5879,7 +5879,6 @@ increment."
   (server-mode))
 
 ;; ----------------------------------------------------------------------
-;; after startup
 (setq custom-file "~/.emacs.d/custom.el") ; write custom settings into external file instead of init.el
 (load custom-file nil t)
 
@@ -5887,9 +5886,19 @@ increment."
 (fset 'display-startup-echo-area-message 'ignore)
 (setq inhibit-startup-message t)
 
-;; show emacs version and startup time in mini-buffer
- (message "%s / %.3f sec"
-          (substring (version) 0 14)
-          (float-time (time-subtract after-init-time before-init-time)))
+;; ----------------------------------------------------------------------
+;; after startup
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (run-with-idle-timer
+             1 nil
+             (lambda ()
+               ;; (message "初回アイドル時の処理")
+
+               ;; show emacs version and startup time in mini-buffer
+               (message "%s / %.3f sec"
+                        (substring (version) 0 14)
+                        (float-time (time-subtract after-init-time before-init-time)))
+               ))))
 
 ;;; init.el ends here
