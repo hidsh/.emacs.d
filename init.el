@@ -5883,6 +5883,14 @@ increment."
 
 
 ;; ----------------------------------------------------------------------
+(use-package zoxide
+  :disabled t   ;; need test
+  :load-path "elisp/zoxide.el"
+  :config
+  (global-set-key (kbd "C-x C-z") 'zoxide-find-file)
+  )
+
+;; ----------------------------------------------------------------------
 ;; open files via `emacsclient %1' from yazi
 (use-package server
   :defer t
