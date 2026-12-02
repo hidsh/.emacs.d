@@ -4935,13 +4935,16 @@ file local variable `yas-table', rather than
   ;;                `((rust-mode rust-ts-mode) . ,(eglot-alternative-installer '("rust-analyzer")))))
 
   (defun my-eglot-settings-func-rust ()
-
     ;; `cargo check` and lint settings
     (setq-default eglot-workspace-configuration
-                  '((:rust-analyzer . (
-                         :checkOnSave (:enable :json-false)       ;; disable `cargo check` on save (heavy)
+       '(:rust-analyzer (
+                         :check (:allTargets :json-false)              ;; disable `error[E0463]: can't find crate for test` for embassy projcts
+                         :checkOnSave (:enable :json-false)            ;; disable `cargo check` on save (heavy)
                          :diagnostics (:enable t :experimental t) ;; enable ra built-in lint while dirty buffer (light weight)
-                         ))))
+                         :workspace (:symbol (:search (:limit 100)))
+                         :numThreads 2
+
+                         )))
 
     (defun my-adv--eglot-cargo-check-on-save (&rest _)
       "cargo check after save-buffer"
@@ -4954,17 +4957,6 @@ file local variable `yas-table', rather than
 
     (advice-add 'evil-write :after #'my-adv--eglot-cargo-check-on-save)     ;; :w
     (advice-add 'my-save-buffer :after #'my-adv--eglot-cargo-check-on-save) ;; C-x C-s
-
-    ;; other rust-analyzer settings
-    (add-to-list 'eglot-workspace-configuration
-                 '(:rust-analyzer
-                   (:workspace (:symbol (:search (:limit 100)))
-                    :numThreads 2
-                    ;; and more ...
-
-                    ))
-                 t)         ;; t: `append` to list for lower priority configs
-    )
 
   ;; global settings
   (add-to-list 'completion-at-point-functions #'eglot-completion-at-point)  ;; workaround for vanish closing paren after selecting capf candidate
