@@ -1996,19 +1996,6 @@ If COUNT is given, move COUNT - 1 lines downward first."
   )
 
 ;; ----------------------------------------------------------------------
-(use-package evil-escape
-  :disabled
-  :after evil
-  :diminish evil-escape-mode
-  :config
-  (evil-escape-mode 1)
-  (setq-default evil-esc-delay 0)
-  (setq-default evil-escape-delay 0.3)
-  (setq-default evil-escape-key-sequence "jj")
-  (setq-default evil-escape-excluded-states '(normal visual multiedit emacs motion))
-  )
-
-;; ----------------------------------------------------------------------
 (use-package evil-lion
   :disabled
   :ensure t
