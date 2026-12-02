@@ -4979,7 +4979,15 @@ file local variable `yas-table', rather than
   :after eglot
   :load-path "elisp/eglot-x"
   :config
-  (eglot-x-setup))
+  (eglot-x-setup)
+
+  (defun my-eglot-x-expand-macro ()
+    (interactive)
+    (call-interactively #'eglot-x-expand-macro)
+    (goto-char 0))
+
+  (define-key evil-normal-state-map (kbd "t m") #'my-eglot-x-expand-macro)
+  )
 
 ;; ----------------------------------------------------------------------
 (use-package lsp-proxy
