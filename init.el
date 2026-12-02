@@ -5549,11 +5549,6 @@ For example, `consult-recent-file' try to embed its preview into popper window i
                magit-diff-removed-highlight))
     (set-face-attribute f nil :weight 'normal))
   )
-;; ----------------------------------------------------------------------
-(use-package markdown-mode
-  :custom
-  (truncate-lines nil)
-  )
 
 ;; ----------------------------------------------------------------------
 (use-package dts-mode
