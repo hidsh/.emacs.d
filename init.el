@@ -4884,9 +4884,7 @@ file local variable `yas-table', rather than
 
 ;; ----------------------------------------------------------------------
 (use-package eglot
-  ;; :disabled t
   :hook (
-         ;; (rust-ts-mode . eglot-ensure)     ;; rust: need `rustup component add rust-analyzer` in terminal
          ;; (prog-mode . eldoc-box-hover-mode)
          (prog-mode . corfu-mode)
          (prog-mode . eglot-ensure)
