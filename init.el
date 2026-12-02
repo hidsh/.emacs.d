@@ -1413,9 +1413,9 @@ That is, a string used to represent it on the tab bar."
   ;; (define-key evil-normal-state-map (kbd "SPC") #'evil-force-normal-state)
   ;; (define-key evil-normal-state-map (kbd "g f") #'my-beginning-of-defun)
   (define-key evil-normal-state-map (kbd "g I") #'my-put-file-compile-flags)
-  (define-key evil-normal-state-map (kbd "g i") #'xref-find-references)
-  (define-key evil-normal-state-map (kbd "g o") #'xref-find-definitions)
-  (define-key evil-normal-state-map (kbd "g O") #'xref-find-definitions-other-window)
+  ;; (define-key evil-normal-state-map (kbd "g i") #'xref-find-references)
+  ;; (define-key evil-normal-state-map (kbd "g o") #'xref-find-definitions)
+  ;; (define-key evil-normal-state-map (kbd "g O") #'xref-find-definitions-other-window)
   (define-key evil-normal-state-map (kbd "g 0") #'xref-go-back)
   (define-key evil-normal-state-map (kbd "g [") #'evil-previous-open-paren)
   (define-key evil-normal-state-map (kbd "g ]") #'evil-next-close-paren)
@@ -1426,6 +1426,12 @@ That is, a string used to represent it on the tab bar."
   (define-key evil-normal-state-map (kbd "g u") #'git-gutter:revert-hunk)       ;; git unstage
   (define-key evil-normal-state-map (kbd "g a") #'git-gutter:stage-hunk)        ;; git add
   ;; (define-key evil-normal-state-map (kbd "g p") #'what-cursor-position)         ;; g a --> g p
+  (define-key evil-normal-state-map (kbd "t") nil)  ;; at first, need to disable "t XXX"
+  (define-key evil-normal-state-map (kbd "t r") #'xref-find-references)
+  (define-key evil-normal-state-map (kbd "t d") #'xref-find-definitions)
+  (define-key evil-normal-state-map (kbd "t D") #'eglot-find-declaration)
+  (define-key evil-normal-state-map (kbd "t i") #'eglot-find-implementation)
+  (define-key evil-normal-state-map (kbd "t t") #'eglot-find-typeDefinition)
   (define-key evil-normal-state-map (kbd "A") #'nop)                 ; unmap A
   (define-key evil-normal-state-map (kbd "a") #'evil-append-line)    ; works as A
   (define-key evil-normal-state-map (kbd "1 1") #'show-overlay-and-prop-and-face-at)
@@ -4879,7 +4885,6 @@ file local variable `yas-table', rather than
          (eglot-managed-mode . my-fix-eglot-semantic-face-hook-func)
          (eglot-managed-mode . my-fix-eglot-prog-hook-func)
          (minibuffer-setup . my-fix-eglot-minibuffer-hook-func)
-         (rust-ts-mode . my-eglot-settings-func-rust)
          )
 
   :init
@@ -4915,49 +4920,9 @@ file local variable `yas-table', rather than
   (add-hook 'minibuffer-exit-hook
             (lambda () (setq gc-cons-threshold 800000)))      ;; 100 MB --> 800kB
 
-  ;; to visualize trait in .rs, enabled in server-capability,
-  ;; and cared in rust-ts-mode
-  ;;
-  ;; (setq eglot-ignored-server-capabilities
-  ;;       '( :inlayHintProvider)      ;; disabled because this feature modifies .rs buffer on-the-fly arbitrarily, sucks!
-  ;;       )
-
-
   ;; other settings
   (setq eglot-events-buffer-config '(:size 0 :format full))
   (fset #'jsonrpc--log-event #'ignore)
-
-  ;; lang servers
-  (add-to-list 'eglot-server-programs
-               '((rust-mode rust-ts-mode) "rust-analyzer"))
-
-  ;; (with-eval-after-load 'eglot
-  ;;   (add-to-list 'eglot-server-programs
-  ;;                `((rust-mode rust-ts-mode) . ,(eglot-alternative-installer '("rust-analyzer")))))
-
-  (defun my-eglot-settings-func-rust ()
-    ;; `cargo check` and lint settings
-    (setq-default eglot-workspace-configuration
-       '(:rust-analyzer (
-                         :check (:allTargets :json-false)              ;; disable `error[E0463]: can't find crate for test` for embassy projcts
-                         :checkOnSave (:enable :json-false)            ;; disable `cargo check` on save (heavy)
-                         :diagnostics (:enable t :experimental t) ;; enable ra built-in lint while dirty buffer (light weight)
-                         :workspace (:symbol (:search (:limit 100)))
-                         :numThreads 2
-
-                         )))
-
-    (defun my-adv--eglot-cargo-check-on-save (&rest _)
-      "cargo check after save-buffer"
-      (if-let ((server (eglot-current-server)))
-          ;; See https://github.com/rust-lang/rust-analyzer/blob/master/docs/book/src/contributing/lsp-extensions.md#controlling-flycheck
-          (jsonrpc-notify server :rust-analyzer/runFlycheck
-                          `(:textDocument ,(eglot--TextDocumentIdentifier)))
-
-        (message "Error: LSP server not found from eglot")))
-
-    (advice-add 'evil-write :after #'my-adv--eglot-cargo-check-on-save)     ;; :w
-    (advice-add 'my-save-buffer :after #'my-adv--eglot-cargo-check-on-save) ;; C-x C-s
 
   ;; global settings
   (add-to-list 'completion-at-point-functions #'eglot-completion-at-point)  ;; workaround for vanish closing paren after selecting capf candidate
@@ -5014,6 +4979,11 @@ file local variable `yas-table', rather than
 
 ;; ----------------------------------------------------------------------
 (use-package rust-ts-mode
+  :bind (:map rust-ts-mode-map
+              ("C-c C-c" . rust-run))   ;; rather than quickrun
+
+  :hook (rust-ts-mode . my-eglot-settings-func-rust)
+
   :config
 
   ;; *NEVER* use `xxx-mode-treesitter-derive' as below,
@@ -5059,8 +5029,40 @@ file local variable `yas-table', rather than
     (setq rust-cargo-default-arguments "-q")
     )
 
-  :bind (:map rust-ts-mode-map
-              ("C-c C-c" . rust-run))   ;; rather than quickrun
+  ;; lsp (lang servers)
+  (add-to-list 'eglot-server-programs
+               '((rust-mode rust-ts-mode) "rust-analyzer"))
+
+  (defun my-eglot-settings-func-rust ()
+    ;; `cargo check` and lint settings
+    (setq-default eglot-workspace-configuration
+       '(:rust-analyzer (
+                         :check (:allTargets :json-false)              ;; disable `error[E0463]: can't find crate for test` for embassy projcts
+                         :checkOnSave (:enable :json-false)            ;; disable `cargo check` on save (heavy)
+                         :diagnostics (:enable t :experimental t) ;; enable ra built-in lint while dirty buffer (light weight)
+                         :workspace (:symbol (:search (:limit 100)))
+                         :numThreads 2
+                         )))
+
+    (defun my-adv--eglot-cargo-check-on-save (&rest _)
+      (if-let ((server (eglot-current-server)))
+          ;; See https://github.com/rust-lang/rust-analyzer/blob/master/docs/book/src/contributing/lsp-extensions.md#controlling-flycheck
+          (jsonrpc-notify server :rust-analyzer/runFlycheck
+                          `(:textDocument ,(eglot--TextDocumentIdentifier)))
+
+        (message "Error: LSP server not found from eglot")))
+
+    (advice-add 'evil-write :after #'my-adv--eglot-cargo-check-on-save)     ;; :w
+    (advice-add 'my-save-buffer :after #'my-adv--eglot-cargo-check-on-save) ;; C-x C-s
+
+  ;; ;; to visualize trait in .rs, enabled in server-capability,
+  ;; ;; and cared in rust-ts-mode
+  ;;
+  ;; (setq eglot-ignored-server-capabilities
+  ;;       '( :inlayHintProvider)      ;; disabled because this feature modifies .rs buffer on-the-fly arbitrarily, sucks!
+  ;;       )
+
+    )
   )
 
 ;; ----------------------------------------------------------------------
