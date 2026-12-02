@@ -3872,8 +3872,8 @@ targets."
     ;; (evil-cleverparens-mode +1)
     ;; TODO: need to mod keymaps e.g., M-i, u in evil-normal-state
 
-    (evil-local-set-key 'normal (kbd "t m") 'flymake-goto-next-error)
-    (evil-local-set-key 'normal (kbd "t M") 'flymake-goto-prev-error)
+    (evil-local-set-key 'normal (kbd "g m") 'flymake-goto-next-error)
+    (evil-local-set-key 'normal (kbd "g M") 'flymake-goto-prev-error)
     )
 
   ;; (defun my/newline-and-indent ()
@@ -5217,8 +5217,9 @@ file local variable `yas-table', rather than
   :config
   (set-face-background 'bm-face (face-foreground 'warning))
 
-  (define-key evil-motion-state-map (kbd "g m") #'bm-toggle)
-  (define-key evil-motion-state-map (kbd "g ESC") #'bm-next)
+  (define-key spc-map (kbd "m") #'bm-toggle)
+  (define-key spc-map (kbd "j") #'bm-next)
+  (define-key spc-map (kbd "k") #'bm-previous)
   )
 
 ;; ----------------------------------------------------------------------
