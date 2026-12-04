@@ -29,13 +29,13 @@
                            eldoc-box embark embark-consult epc evil
                            evil-cleverparens evil-collection evil-extra-operator
                            evil-numbers evil-smartparens evil-snipe
-                           expand-region fennel-mode flycheck flycheck-indicator
-                           flycheck-nim flycheck-posframe flymake-collection
-                           fontawesome fringe-helper gist git-gutter
-                           git-gutter-fringe go-translate google-translate
-                           guide-key-tip hide-mode-line hiwin ido-yes-or-no
-                           json-mode kconfig-mode langdoc lsp-mode lsp-ui
-                           marginalia markdown-mode migemo mode-line-bell
+                           expand-region expreg fennel-mode flycheck
+                           flycheck-indicator flycheck-nim flycheck-posframe
+                           flymake-collection fontawesome fringe-helper gist
+                           git-gutter git-gutter-fringe go-translate
+                           google-translate guide-key-tip hide-mode-line hiwin
+                           ido-yes-or-no json-mode kconfig-mode langdoc lsp-mode
+                           lsp-ui marginalia markdown-mode migemo mode-line-bell
                            neotree nim-mode nodejs-repl orderless org-bullets
                            org-tree-slide paredit persistent-scratch popper
                            prescient pulsar quickrun rainbow-delimiters

@@ -3321,21 +3321,33 @@ targets."
   )
 
 ;; ----------------------------------------------------------------------
-(use-package expand-region
+;; (use-package expand-region
+;;   :disabled t
+;;   :after evil symbol-overlay
+;;   :config
+;;   (push 'er/mark-outside-pairs er/try-expand-list)
+;;   (setq expand-region-smart-cursor nil)
+;;   (setq expand-region-subword-enabled t)
+;;   (setq expand-region-show-usage-message nil)
+;;   ;; (setq expand-region-autocopy-register "e")
+;;   ;; (setq expand-region-autocopy-kill-ring t)
+;;   (define-key evil-normal-state-map (kbd "=") 'er/expand-region)
+;;   (define-key evil-normal-state-map (kbd "-") 'er/contract-region)
+;;   (define-key evil-visual-state-map (kbd "=") 'er/expand-region)
+;;   (define-key evil-visual-state-map (kbd "-") 'er/contract-region)
+;;
+;;   (add-hook 'web-mode-hook #'(lambda () (er/enable-mode-expansions 'web-mode 'er/add-web-mode-expansions)))
+;;   )
+
+;; ----------------------------------------------------------------------
+;; alt expand-region
+(use-package expreg
   :after evil symbol-overlay
   :config
-  (push 'er/mark-outside-pairs er/try-expand-list)
-  (setq expand-region-smart-cursor nil)
-  (setq expand-region-subword-enabled t)
-  (setq expand-region-show-usage-message nil)
-  ;; (setq expand-region-autocopy-register "e")
-  ;; (setq expand-region-autocopy-kill-ring t)
-  (define-key evil-normal-state-map (kbd "=") 'er/expand-region)
-  (define-key evil-normal-state-map (kbd "-") 'er/contract-region)
-  (define-key evil-visual-state-map (kbd "=") 'er/expand-region)
-  (define-key evil-visual-state-map (kbd "-") 'er/contract-region)
-
-  (add-hook 'web-mode-hook #'(lambda () (er/enable-mode-expansions 'web-mode 'er/add-web-mode-expansions)))
+  (define-key evil-normal-state-map (kbd "=") 'expreg-expand)
+  (define-key evil-normal-state-map (kbd "-") 'expreg-contract)
+  (define-key evil-visual-state-map (kbd "=") 'expreg-expand)
+  (define-key evil-visual-state-map (kbd "-") 'expreg-contract)
   )
 
 ;; ----------------------------------------------------------------------
