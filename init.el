@@ -2249,7 +2249,65 @@ alternative, you can run `embark-export' from commands like `M-x' and
                   minibuffer-mode-map))
     (define-key (symbol-value kmap) (kbd "M-h") #'backward-kill-word))
 
+  ;; ---------
+(defun my-consult-git-gutter-hunk ()
+    "現在バッファの git-gutter hunk の全変更行を行単位で絞り込み＆プレビュー・ジャンプ"
+    (interactive)
+    (require 'consult)
+    (require 'git-gutter-fringe)
+    (unless (and (bound-and-true-p git-gutter-mode)
+                 (bound-and-true-p git-gutter:diffinfos))
+      (user-error "No git-gutter hunks in current buffer"))
+    (let* ((candidates '())
+           (line-face (if (facep 'consult-line-number) 'consult-line-number 'line-number))
+           (format-cand
+            (lambda (type line text marker)
+              (let* ((spec (pcase type
+                             ('added    '(left-fringe git-gutter-fr:added git-gutter-fr:added))
+                             ('deleted  '(left-fringe git-gutter-fr:deleted git-gutter-fr:deleted))
+                             ('modified '(left-fringe git-gutter-fr:modified git-gutter-fr:modified))))
+                     (fringe-str (if spec (propertize " " 'display spec) ""))
+                     (line-str   (propertize (format "%4d " line) 'face 'line-number-current-line)))
+                (propertize
+                 (concat fringe-str line-str text)
+                 'consult--candidate marker)))))
+      (dolist (info git-gutter:diffinfos)
+        (let* ((start-line (git-gutter-hunk-start-line info))
+               (end-line   (git-gutter-hunk-end-line info))
+               (type       (git-gutter-hunk-type info)))
+          (if (eq type 'deleted)
+              (let ((marker (save-excursion
+                              (goto-char (point-min))
+                              (forward-line (1- start-line))
+                              (point-marker)))
+                    (lines (split-string (or (git-gutter-hunk-content info) "") "\n" t)))
+                (dolist (del-line lines)
+                  (push (funcall format-cand type start-line (string-trim del-line) marker)
+                        candidates)))
+            (save-excursion
+              (goto-char (point-min))
+              (forward-line (1- start-line))
+              (let ((curr-line start-line))
+                (while (<= curr-line end-line)
+                  (let* ((line-str (buffer-substring (line-beginning-position)
+                                                     (line-end-position)))
+                         (marker (point-marker)))
+                    (push (funcall format-cand type curr-line line-str marker)
+                          candidates))
+                  (forward-line 1)
+                  (setq curr-line (1+ curr-line))))))))
+      (consult--read
+       (nreverse candidates)
+       :prompt "Git Hunk: "
+       :sort nil
+       :require-match t
+       :category 'consult-location
+       :lookup #'consult--lookup-candidate
+       :state (consult--jump-state))))
+
+  ;; ----
   :bind (("M-r" . consult-recent-file)
+         ("M-g" . my-consult-git-gutter-hunk)
          ("M-l" . my-consult-line-at-point)
          ("M-a" . my-consult-apropos-at-point)
          ("M-o" . my-consult-ripgrep-command)
