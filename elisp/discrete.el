@@ -10,12 +10,15 @@
 
 ;; ----------------------------------------------------------------------
 ;; @@ utility
+
+;;;###autoload
 (defun nop (&optional silent)
   "Often use to disable parent key-bindings."
   (interactive)
   (unless silent
     (message "no operation")))
 
+;;;###autoload
 (defun p-2 ()
   "Return string of info at the `point' in the echo area"
   (let* ((pt (point))
@@ -26,10 +29,12 @@
     (format "point=%d indent=%d ch=\'%c\' syntax=\'%c\' face=%S"
             pt ind c stx face)))
 
+;;;###autoload
 (defun p-1 ()
   "Indicate info at the `point' in the echo area"
     (message (p-2)))
 
+;;;###autoload
 (defun p (s)
   "`goto-char' to specified position if given argument. otherwise just indicate info at the `point'"
   (interactive "sPosition:")
@@ -55,6 +60,7 @@
       (setq s (concat s (mapconcat #'(lambda (x) (format " %-20S%S" (car x) (cdr x))) (face-all-attributes f) "\n"))))
     s))
 
+;;;###autoload
 (defun show-overlay-and-prop-and-face-at-point ()
   (interactive)
   (kill-new
@@ -63,6 +69,7 @@
 
 ;; (define-key evil-normal-state-map (kbd "1 1") #'show-overlay-and-prop-and-face-at)
 
+;;;###autoload
 (defun show-title-bar (&optional sw)
   "Show/hide title bar of emacs.
 Toggle title bar when called interactively.
@@ -74,24 +81,27 @@ Otherwise arg `sw' works as a switch, thus show it when `sw' is non-nil, otherwi
   (modify-frame-parameters nil `((undecorated . ,sw))))
 (defalias 'show-title-bar 'toggle-title-bar)
 
+;;;###autoload
 (defun my-get-cursor-color ()
   (car (cl-loop for ($k . $v) in (frame-parameters)
                 if (eq $k 'cursor-color)
                 collect $v)))
 
-(defun minibuffer-p (&optional window)
-  (unless window (setq window (selected-window)))
-  (eq window (minibuffer-window (window-frame window))))
+;; use minibufferp instead
+;; (defun minibuffer-p (&optional window)
+;;   (unless window (setq window (selected-window)))
+;;   (eq window (minibuffer-window (window-frame window))))
 
-(defun get-max-string-length-in-list (list)
-  "return maximum value of string length in list"
-  (let ((max 0))
-    (while list
-      (let ((len (length (car list))))
-	(setq max (if (< max len) len max)))
-      (setq list (cdr list)))
-    max))
+;; (defun get-max-string-length-in-list (list)
+;;   "return maximum value of string length in list"
+;;   (let ((max 0))
+;;     (while list
+;;       (let ((len (length (car list))))
+;; 	(setq max (if (< max len) len max)))
+;;       (setq list (cdr list)))
+;;     max))
 
+;;
 (defun narrowing-p ()
   "return t if current buffer is narrowed, otherwise return nil."
   (if (string-match "<[0-9]+[ ]*-[ ]*[0-9]+>" (what-cursor-position))

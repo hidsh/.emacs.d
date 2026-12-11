@@ -183,10 +183,10 @@
 ;; (scroll-bar-mode -1)
 (menu-bar-mode 0)                                 ; Disable the menu bar
 (add-hook 'focus-out-hook #'garbage-collect)
-(electric-pair-mode)
+(electric-pair-mode -1)
 ;; (electric-indent-mode -1)
 
-(which-function-mode -1)
+(which-function-mode 1)
 
 (setq cursor-type 'box)
 (blink-cursor-mode 0)
@@ -265,7 +265,8 @@
 ;; (global-set-key "'" 'my-insert-squote)                  ; ''
 ;; (global-set-key "\"" 'my-insert-dquote)                 ; ""
 
-(global-set-key (kbd "C-h") 'my-c-h)                    ; backward-delete-hcar or help
+;; (global-set-key (kbd "C-h") 'my-c-h)                    ; backward-delete-hcar or help
+(define-key key-translation-map (kbd "C-h") (kbd "DEL"))
 
 (global-set-key (kbd "C-m") 'newline-and-indent)             ; Returnキーで改行＋オートインデント
 (global-set-key (kbd "C-0") 'delete-window)
@@ -430,7 +431,7 @@
   )
 
 ;; ----------------------------------------------------------------------
-;; ここから use-package
+;; use-package from here
 ;; ----------------------------------------------------------------------
 (use-package cl-lib
   :init
@@ -523,7 +524,7 @@
       (setq mode-line-selected-window (selected-window))))
 
   (add-hook 'window-configuration-change-hook #'mode-line-record-selected-window)
-  [ ---------------------- comment begin -------------------------------------------------------
+  [ ---------------------- comment begin ----------------------------
 
   (defun mode-line-update-all ()
     (force-mode-line-update t))
@@ -647,7 +648,7 @@
   ;;   (if buffer-read-only
   ;;       (propertize  "\uf023" ;; nf-fa-lock
   ;;                    'face (mode-line-choose-face 'error))))
-  ---------------------- comment end ------------------------------------------------------- ]
+  ---------------------- comment end ------------------------------ ]
 
   (setq mood-line-segment-modal-evil-state-alist
   '((normal   . (" N " . my-evil-normal-tag-face))
@@ -1348,27 +1349,28 @@ That is, a string used to represent it on the tab bar."
 
   ;; ----------
   ;; motion-state-map (normal + vilual)
-  (define-key evil-motion-state-map (kbd "!") #'nop)                            ; unmap
-  (define-key evil-motion-state-map (kbd "@") #'nop)                            ; unmap
-  (define-key evil-motion-state-map (kbd "#") #'nop)                            ; unmap
-  (define-key evil-motion-state-map (kbd "$") #'nop)                            ; unmap
-  (define-key evil-motion-state-map (kbd "%") #'nop)                            ; unmap
+  (define-key evil-motion-state-map (kbd "!") nil)                            ; unmap
+  (define-key evil-motion-state-map (kbd "@") nil)                            ; unmap
+  (define-key evil-motion-state-map (kbd "#") nil)                            ; unmap
+  (define-key evil-motion-state-map (kbd "$") nil)                            ; unmap
+  (define-key evil-motion-state-map (kbd "%") nil)                            ; unmap
   ;; (define-key evil-motion-state-map (kbd "^") #'nop)                            ; unmap
-  (define-key evil-motion-state-map (kbd "&") #'nop)                            ; unmap
-  (define-key evil-motion-state-map (kbd "*") #'nop)                            ; unmap
-  (define-key evil-motion-state-map (kbd "(") #'nop)                            ; unmap
-  (define-key evil-motion-state-map (kbd ")") #'nop)                            ; unmap
-  (define-key evil-motion-state-map (kbd "C-M-d") #'nop)                        ; unmap
-  (define-key evil-motion-state-map (kbd "H") #'evil-backward-little-word-begin)
-  (define-key evil-motion-state-map (kbd "L") #'evil-forward-little-word-begin)
+  (define-key evil-motion-state-map (kbd "&") nil)                            ; unmap
+  (define-key evil-motion-state-map (kbd "*") nil)                            ; unmap
+  (define-key evil-motion-state-map (kbd "(") nil)                            ; unmap
+  (define-key evil-motion-state-map (kbd ")") nil)                            ; unmap
+  (define-key evil-motion-state-map (kbd ";") nil)                            ; unmap evil-repeat-find-char
+  ;; (define-key evil-motion-state-map (kbd "n") nil)                            ; unmap evil-search-next
+  (define-key evil-motion-state-map (kbd "C-M-d") nil)                        ; unmap
+  ;; (define-key evil-motion-state-map (kbd "H") #'evil-backward-little-word-begin)
+  ;; (define-key evil-motion-state-map (kbd "L") #'evil-forward-little-word-begin)
   ;; (define-key evil-motion-state-map (kbd "c") #'nop)                            ; unmap evil-goto-error
   ;; (define-key evil-motion-state-map (kbd "g e")   #'evil-goto-error)
-  (define-key evil-motion-state-map (kbd "g -")   #'evil-jump-backward)
 
-  (define-key evil-motion-state-map (kbd "i")   #'nop)                          ; unmap
+  (define-key evil-motion-state-map (kbd "i")   nil)                          ; unmap
   ;; (define-key evil-motion-state-map (kbd "V")   #'nop)                          ; unmap
   ;; (define-key evil-motion-state-map (kbd "C-v") #'nop)                          ; unmap
-  (define-key evil-motion-state-map (kbd "M-v") #'nop)                          ; unmap
+  (define-key evil-motion-state-map (kbd "M-v") nil)                          ; unmap
   (define-key evil-motion-state-map (kbd "C-6") nil)        ; evil-switch-to-windows-last-buffer
   (define-key evil-motion-state-map (kbd "C-f") nil)
   (define-key evil-motion-state-map (kbd "C-b") nil)
@@ -1388,27 +1390,31 @@ That is, a string used to represent it on the tab bar."
   (define-key evil-motion-state-map (kbd "k") #'evil-previous-visual-line)
   ;; (define-key evil-motion-state-map (kbd "6") #'evil-first-non-blank)
   ;; (define-key evil-motion-state-map (kbd "v") #'my-evil-visual-cycle)
-  (define-key evil-motion-state-map (kbd "M-w") #'my-forward-word)
+  (define-key evil-normal-state-map (kbd "M-w") #'my-forward-word)
   ;; (define-key evil-motion-state-map (kbd "g g") #'my-evil-beginning-of-buffer)
   ;; (define-key evil-motion-state-map (kbd "g e") #'my-evil-end-of-buffer)
   ;; (define-key evil-motion-state-map (kbd "g h") 'evil-jump-backward)
   ;; (define-key evil-motion-state-map (kbd "Y") #'my-evil-yank-whole-buffer)
-  (define-key evil-motion-state-map (kbd "TAB") #'evil-indent-line)
-  (define-key evil-motion-state-map "/" #'evil-search-forward)
-  (define-key evil-motion-state-map "?" #'evil-search-backward)
-  (define-key evil-motion-state-map (kbd ":") #'nop)        ; unmap :
-  (define-key evil-motion-state-map (kbd ";") #'evil-ex)    ; works as :
-  (define-key evil-motion-state-map "f" #'my-evil-goto-char)
-  (define-key evil-motion-state-map "F" #'avy-goto-char-timer)
-  (define-key evil-motion-state-map (kbd "g g") #'my-evil-beginning/end-of-buffer)
+  (define-key evil-visual-state-map (kbd "TAB") #'evil-indent-line)
+  (define-key evil-normal-state-map (kbd "TAB") #'evil-indent-line)
+
+  ;; (define-key evil-motion-state-map "/" #'evil-search-forward)
+  ;; (define-key evil-motion-state-map "?" #'evil-search-backward)
+  (define-key evil-motion-state-map (kbd ":") nil)        ; unmap :
+  (define-key evil-motion-state-map (kbd ";") nil)    ; evil-ex
+  (define-key evil-normal-state-map "f" #'my-evil-goto-char)
+  (define-key evil-normal-state-map "F" #'avy-goto-char-timer)
+  ;; (define-key evil-motion-state-map (kbd "g g") #'my-evil-beginning/end-of-buffer)
   (define-key evil-motion-state-map (kbd "4") #'my-end-of-line)
-  (define-key evil-motion-state-map (kbd "0") #'my-beginning-of-line)
+  (define-key evil-normal-state-map (kbd "0") #'my-beginning-of-line)
 
   ;; normal-state-map
+  (define-key evil-normal-state-map (kbd "g 0")   #'evil-jump-backward)
   (define-key evil-normal-state-map (kbd "3") #'evil-search-word-backward)      ; works as #
   (define-key evil-normal-state-map (kbd "8") #'evil-search-word-forward)       ; works as *
   (define-key evil-normal-state-map (kbd "9") #'evilmi-jump-items)
   (define-key evil-normal-state-map (kbd ":") #'shell-command)
+  (define-key evil-normal-state-map (kbd ";") #'evil-ex)    ; works as :
   (define-key evil-normal-state-map (kbd "q") nil)
   (define-key evil-normal-state-map (kbd "m") nil)
   (define-key evil-normal-state-map (kbd "M-.") nil)        ; evil-repeat-pop-next
@@ -1419,6 +1425,12 @@ That is, a string used to represent it on the tab bar."
   (define-key evil-normal-state-map (kbd "C-r") nil)        ; evil-redo
   (define-key evil-normal-state-map (kbd "C-t") 'my-evil-swap-chars)
   (define-key evil-normal-state-map (kbd "U")   #'evil-redo)
+  (define-key evil-normal-state-map (kbd "A") #'nop)                 ; unmap A
+  (define-key evil-normal-state-map (kbd "a") #'evil-append-line)    ; works as A
+  (define-key evil-normal-state-map (kbd "1 1") #'show-overlay-and-prop-and-face-at-point)
+  (define-key evil-normal-state-map (kbd "' a") #'my-copy-whole-buffer)
+  (define-key evil-normal-state-map "x" 'delete-forward-char)       ; "x" command without kill-new
+  ;; (define-key evil-normal-state-map "X" 'delete-backward-char)      ; "X" command without kill-new
   (define-key evil-normal-state-map (kbd "M-p") 'consult-yank-pop)
   ;; (define-key evil-normal-state-map (kbd "SPC") #'evil-force-normal-state)
   ;; (define-key evil-normal-state-map (kbd "g f") #'my-beginning-of-defun)
@@ -1639,59 +1651,59 @@ That is, a string used to represent it on the tab bar."
   (define-key evil-visual-state-map (kbd "N") #'my-evil-search-from-region-prev)
 
   ;; ----------
-  (defvar my-evil-visual-surround-pairs '((?\" . ?\") (?\' . ?\') (?\( . ?\)) (?\{ . ?\}) (?\[ . ?\]) (?\< . ?>) (?\` . ?`)))
-  (defun my-evil-visual-surround-add (beg end s)
-    "Surround selected string with specified character."
-    (let* ((prompt (format "Surround '%s' with:" s))
-           (c (read-char prompt))
-           (pair (my-evil-visual-surround-get-pair c))
-           head tail)
-      (if pair
-          (setq head (car pair) tail (cdr pair))
-        (setq head c tail c))
-      (save-excursion
-        (goto-char end)
-        (insert (char-to-string tail))
-        (goto-char beg)
-        (insert (char-to-string head)))))
-
-  (defun my-evil-visual-surround-change (beg end s)
-    "Change surrounding character pair with new character, or delete it if you input RET specifically."
-    (let* ((prompt (format "Re-surround '%s' with:" (substring s 1 (1- (length s)))))
-           (c (read-char prompt))
-           (pair (my-evil-visual-surround-get-pair c))
-           head tail)
-      (if pair
-          (setq head (car pair) tail (cdr pair))
-        (setq head c tail c))
-      (save-excursion
-        (goto-char (1- end))
-        (delete-char 1)
-        (unless (eq tail #xd) (insert (char-to-string tail)))
-        (goto-char beg)
-        (delete-char 1)
-        (unless (eq head #xd) (insert (char-to-string head))))))
-
-(defun my-evil-visual-surround-get-tail (head)
-  (or (cdr (assoc head my-evil-visual-surround-pairs))
-      0))
-
-  (defun my-evil-visual-surround-get-pair (head-or-tail)
-    (or (assoc head-or-tail my-evil-visual-surround-pairs)
-        (rassoc head-or-tail my-evil-visual-surround-pairs)))
-
-(defun my-evil-visual-surround (beg end)
-    (interactive "r")
-    (let* ((s (buffer-substring-no-properties beg end))
-           (head (aref s 0))
-           (tail (aref s (1- (length s)))))
-      (cond ((= (- end beg) 1)
-             (my-evil-visual-surround-add beg end s))
-            ((or (= head tail) (= tail (my-evil-visual-surround-get-tail head)))
-             (my-evil-visual-surround-change beg end s))
-            (t (my-evil-visual-surround-add beg end s)))))
-
-  (define-key evil-visual-state-map "s" 'my-evil-visual-surround)
+;   (defvar my-evil-visual-surround-pairs '((?\" . ?\") (?\' . ?\') (?\( . ?\)) (?\{ . ?\}) (?\[ . ?\]) (?\< . ?>) (?\` . ?`)))
+;   (defun my-evil-visual-surround-add (beg end s)
+;     "Surround selected string with specified character."
+;     (let* ((prompt (format "Surround '%s' with:" s))
+;            (c (read-char prompt))
+;            (pair (my-evil-visual-surround-get-pair c))
+;            head tail)
+;       (if pair
+;           (setq head (car pair) tail (cdr pair))
+;         (setq head c tail c))
+;       (save-excursion
+;         (goto-char end)
+;         (insert (char-to-string tail))
+;         (goto-char beg)
+;         (insert (char-to-string head)))))
+;
+;   (defun my-evil-visual-surround-change (beg end s)
+;     "Change surrounding character pair with new character, or delete it if you input RET specifically."
+;     (let* ((prompt (format "Re-surround '%s' with:" (substring s 1 (1- (length s)))))
+;            (c (read-char prompt))
+;            (pair (my-evil-visual-surround-get-pair c))
+;            head tail)
+;       (if pair
+;           (setq head (car pair) tail (cdr pair))
+;         (setq head c tail c))
+;       (save-excursion
+;         (goto-char (1- end))
+;         (delete-char 1)
+;         (unless (eq tail #xd) (insert (char-to-string tail)))
+;         (goto-char beg)
+;         (delete-char 1)
+;         (unless (eq head #xd) (insert (char-to-string head))))))
+;
+; (defun my-evil-visual-surround-get-tail (head)
+;   (or (cdr (assoc head my-evil-visual-surround-pairs))
+;       0))
+;
+;   (defun my-evil-visual-surround-get-pair (head-or-tail)
+;     (or (assoc head-or-tail my-evil-visual-surround-pairs)
+;         (rassoc head-or-tail my-evil-visual-surround-pairs)))
+;
+; (defun my-evil-visual-surround (beg end)
+;     (interactive "r")
+;     (let* ((s (buffer-substring-no-properties beg end))
+;            (head (aref s 0))
+;            (tail (aref s (1- (length s)))))
+;       (cond ((= (- end beg) 1)
+;              (my-evil-visual-surround-add beg end s))
+;             ((or (= head tail) (= tail (my-evil-visual-surround-get-tail head)))
+;              (my-evil-visual-surround-change beg end s))
+;             (t (my-evil-visual-surround-add beg end s)))))
+;
+;   (define-key evil-visual-state-map "s" 'my-evil-visual-surround)
 
   ;; ----------
   ;; (defun my-evil-beginning-of-buffer ()
@@ -2169,7 +2181,14 @@ Besides, it can be Specified top directory to search using prefix-argument, e.g.
     (consult-ripgrep dir initial))
 
   ;; -----------------
-  (defun my-consult-line-at-point ()
+  (defun my-after-vertico-history-move (&rest _)
+    (when (minibufferp)
+      (end-of-line)))
+  (advice-add 'previous-history-element :after #'my-after-vertico-history-move)
+  (advice-add 'next-history-element :after #'my-after-vertico-history-move)
+
+  ;; -----------------
+  (defun my-consult-line ()
     (interactive)
     (cond ((and buffer-file-name
                 (string= (file-name-nondirectory buffer-file-name)
@@ -3339,29 +3358,37 @@ targets."
 
 ;; ----------------------------------------------------------------------
 (use-package smartparens
-  :disabled t
-  :diminish smartparens-mode
+  :hook (prog-mode . smartparens-mode)
   :config
-  (use-package smartparens-config
-    :disabled
-    :after smartparens
-    :hook (prog-mode-hook . smartparens-mode))
+  (electric-pair-mode -1)	;; to avoid coflict
 
-  (sp-with-modes '(rust-mode rust-ts-mode rustic-mode
-                             ruby-mode)
+  (sp-pair "`" "`")
+
+  (defun my-sp-wrap-with-char (&optional arg)
+    (interactive "P")
+    (let ((char (char-to-string (read-char "Wrap with: "))))
+      (sp-wrap-with-pair char)))
+
+  (define-key evil-visual-state-map (kbd "a") #'my-sp-wrap-with-char)
+
+  (define-key evil-visual-state-map (kbd "\(") #'sp-wrap-round)	;; shorcut
+  (define-key evil-visual-state-map (kbd "R") #'sp-rewrap-sexp)
+  (define-key evil-visual-state-map (kbd "D") #'sp-unwrap-sexp)
+
+  (require 'smartparens-config)
+  (sp-with-modes '(rust-mode rust-ts-mode)
+    (sp-local-pair "'" nil :actions nil)
     (sp-local-pair "|" "|"
                    :unless '(sp-in-comment-p sp-in-string-quotes-p sp-in-rust-lifetime-context)
                    :post-handlers'(:rem sp-escape-quotes-after-insert)))
 
-
-  ;; :config
   ;; (smartparens-global-mode)
   ;; (show-smartparens-global-mode t)
   ;; (setq sp-autoinsert-pair nil)
   ;; (setq sp-autodelete-wrap nil)
   ;; (setq sp-autodelete-pair nil)
   ;; (setq sp-autodelete-closing-pair nil)
-  (set-face-background 'sp-show-pair-match-face "#4C6DA6")
+  ;; (set-face-background 'sp-show-pair-match-face "#4C6DA6")
 
   ;; (ad-disable-advice 'delete-backward-char 'before 'sp-delete-pair-advice) ; disable C-h
   ;; (ad-activate 'delete-backward-char)
@@ -3406,6 +3433,15 @@ targets."
   (define-key evil-normal-state-map (kbd "-") 'expreg-contract)
   (define-key evil-visual-state-map (kbd "=") 'expreg-expand)
   (define-key evil-visual-state-map (kbd "-") 'expreg-contract)
+
+  (defun my-evil-visual-search-next (beg end)
+    (interactive "r")
+    (evil-normal-state)
+    (evil-search (buffer-substring-no-properties
+                  (region-beginning) (region-end))
+                 t))
+
+  (define-key evil-visual-state-map (kbd "n") 'my-evil-visual-search-next)
   )
 
 ;; ----------------------------------------------------------------------
@@ -3953,7 +3989,6 @@ targets."
     (setq electric-indent-chars '(?\n))
     (setq show-trailing-whitespace t)
 
-    ;; (evil-cleverparens-mode +1)
     ;; TODO: need to mod keymaps e.g., M-i, u in evil-normal-state
 
     (evil-local-set-key 'normal (kbd "g m") 'flymake-goto-next-error)
@@ -4964,6 +4999,7 @@ file local variable `yas-table', rather than
          )
 
   :init
+  ;; todo rename function
   (defvar-local my-fix-eglot-semantic-face-done nil)
   (defun my-fix-eglot-semantic-face-hook-func ()
     (unless my-fix-eglot-semantic-face-done
@@ -4975,7 +5011,12 @@ file local variable `yas-table', rather than
            (with-current-buffer buf
              (when (bound-and-true-p eglot-semantic-tokens-mode)
                (eglot-semantic-tokens-mode -1)
-               (eglot-semantic-tokens-mode 1)))))
+               (eglot-semantic-tokens-mode 1)
+
+               (set-face-attribute 'eglot-diagnostic-tag-unnecessary-face nil :underline 'unspecified)
+               ;; (set-face-attribute 'eglot-inlay-hint-face nil :foreground (face-foreground 'symbol-overlay-default-face) :background (face-background 'symbol-overlay-default-face))
+               (set-face-attribute 'eglot-inlay-hint-face nil :foreground "#FFFFFF" :background (face-background 'symbol-overlay-default-face) :weight 'normal)
+               ))))
        (current-buffer))))
 
   (defun my-fix-eglot-prog-hook-func ()
@@ -5000,8 +5041,16 @@ file local variable `yas-table', rather than
   (setq eglot-events-buffer-config '(:size 0 :format full))
   (fset #'jsonrpc--log-event #'ignore)
 
+  ;; (with-eval-after-load 'eglot
+  ;;   ;; disable annoying face
+  ;;   (face-spec-set 'eglot-diagnostic-tag-unnecessary-face '((t nil)))
+  ;;   ;; (set-face-attribute 'eglot-diagnostic-tag-unnecessary-face nil :inherit 'unspecified)
+  ;;   ;; mod face
+  ;; (set-face-attribute 'eglot-inlay-hint-face nil :foreground (face-foreground 'symbol-overlay-default-face) :background (face-background 'symbol-overlay-default-face))
+
   ;; global settings
   (add-to-list 'completion-at-point-functions #'eglot-completion-at-point)  ;; workaround for vanish closing paren after selecting capf candidate
+  (set-face-attribute 'eglot-highlight-symbol-face nil :weight 'normal :underline (face-attribute 'font-lock-comment-face :foreground))
   )
 
 ;; ----------------------------------------------------------------------
@@ -5017,7 +5066,7 @@ file local variable `yas-table', rather than
 ;; ----------------------------------------------------------------------
 ;; for eglot-x-expand-macro in rust
 (use-package eglot-x
-  :after eglot
+  :after eglot evil
   :load-path "elisp/eglot-x"
   :config
   (eglot-x-setup)
@@ -5113,9 +5162,10 @@ file local variable `yas-table', rather than
     ;; `cargo check` and lint settings
     (setq-default eglot-workspace-configuration
        '(:rust-analyzer (
+                         :diagnostics (:disabled ["unlinked-file"])	   ;; disable "[unlinked-file]: This file is not included anywhere in the module tree, so rust-analyzer can't offer IDE services."
                          :check (:allTargets :json-false)              ;; disable `error[E0463]: can't find crate for test` for embassy projcts
                          :checkOnSave (:enable :json-false)            ;; disable `cargo check` on save (heavy)
-                         :diagnostics (:enable t :experimental t) ;; enable ra built-in lint while dirty buffer (light weight)
+                         :diagnostics (:enable t :experimental t) 	;; enable ra built-in lint while dirty buffer (light weight)
                          :workspace (:symbol (:search (:limit 100)))
                          :numThreads 2
                          )))
@@ -5131,6 +5181,16 @@ file local variable `yas-table', rather than
     (advice-add 'evil-write :after #'my-adv--eglot-cargo-check-on-save)     ;; :w
     (advice-add 'my-save-buffer :after #'my-adv--eglot-cargo-check-on-save) ;; C-x C-s
 
+    ;; ------
+    ;; for xref-find-xxx and eglot-find-xxx
+    (evil-define-key 'normal rust-ts-mode-map (kbd "5")   #'eglot-momentary-inlay-hints)
+    (evil-define-key 'normal rust-ts-mode-map (kbd "t r") #'xref-find-references)
+    (evil-define-key 'normal rust-ts-mode-map (kbd "t d") #'xref-find-definitions)
+    (evil-define-key 'normal rust-ts-mode-map (kbd "t D") #'eglot-find-declaration)
+    (evil-define-key 'normal rust-ts-mode-map (kbd "t i") #'eglot-find-implementation)
+    (evil-define-key 'normal rust-ts-mode-map (kbd "t p") #'eglot-find-typeDefinition)
+
+    ;; ------
   ;; ;; to visualize trait in .rs, enabled in server-capability,
   ;; ;; and cared in rust-ts-mode
   ;;
@@ -5165,6 +5225,15 @@ file local variable `yas-table', rather than
                  '(gfm-mode . ("marksman" "server"))))
 
   (add-hook 'gfm-mode-hook #'eglot-ensure)
+  )
+
+;; ----------------------------------------------------------------------
+(use-package eldoc
+  :hook ((eglot-managed-mode . my-eldoc-disables))
+  :config
+  (defun my-eldoc-disables ()
+    ;; (remove-hook 'eldoc-documentation-functions #'eglot-x-hover-eldoc-function t)
+    (remove-hook 'eldoc-documentation-functions #'refactor-suggestion t))
   )
 
 ;; ----------------------------------------------------------------------
@@ -5228,16 +5297,19 @@ file local variable `yas-table', rather than
   (defun my-eldoc-box-hide ()
     "Hide child frame for eldoc-box from evil"
     (interactive)
-    (when (eldoc-box--frame-visible-p)
-      (eldoc-box-quit-frame))
-      ;; (evil-force-normal-state)
+    (cond ((eldoc-box--frame-visible-p)
+           (eldoc-box-quit-frame))
+          (t (evil-normal-state)))
     ;; (when (and evil-mode (not (eq evil-state 'normal)))
     ;;   (evil-force-normal-state))
     )
 
+  ;; todo: move to rust-ts-mode
   (evil-define-key 'normal rust-ts-mode-map (kbd "<escape>") #'my-eldoc-box-hide)
   (evil-define-key 'normal rust-ts-mode-map (kbd "C-g") #'my-eldoc-box-hide)
 
+  (define-key evil-insert-state-map (kbd "<escape>") #'my-eldoc-box-hide)
+  (define-key evil-insert-state-map (kbd "C-g") #'my-eldoc-box-hide)
   )
 
 ;; ----------------------------------------------------------------------
@@ -5303,9 +5375,9 @@ file local variable `yas-table', rather than
   :config
   (set-face-background 'bm-face (face-foreground 'warning))
 
-  (define-key spc-map (kbd "m") #'bm-toggle)
-  (define-key spc-map (kbd "j") #'bm-next)
-  (define-key spc-map (kbd "k") #'bm-previous)
+  (define-key evil-normal-state-map (kbd "SPC m") #'bm-toggle)
+  (define-key evil-normal-state-map (kbd "SPC j") #'bm-next)
+  (define-key evil-normal-state-map (kbd "SPC k") #'bm-previous)
   )
 
 ;; ----------------------------------------------------------------------
@@ -5520,7 +5592,7 @@ For example, `consult-recent-file' try to embed its preview into popper window i
 
   (defun my-next-tab-1 (func)
     "Move to previous window before call the `tabbar-forward/backward-tab' to prevent tabbar embed buffer content into popper window."
-    (cond ((minibuffer-p) 'nop)
+    (cond ((minibufferp) 'nop)
           (popper-popup-status
            (with-selected-window (previous-window nil 'no-minibuf)
              (funcall func)))
