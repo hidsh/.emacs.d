@@ -6,7 +6,7 @@
 ;;; - [x] feat: surround --> smartparens
 ;;; - [x] feat: add xref-find-xxx and eglot-find-xxx for rust
 ;;; - [x] mod: disable :underline face within evil-insert-state
-;;; - [x] mod: fix line-height for avoiding dynamic face changing
+;;; - [x] mod: fix line-height for avoiding "PIKO PIKO" "dynamic face changing
 ;;; - [ ] mod: evil-visual-state comment/uncomment
 ;;; - [ ] mod: discrete.el supports use-package
 ;;; - [ ] mod: (setq use-package-always-defer t)		;; GNU Emacs 30.2 / 3.318 sec 2026.12.10
@@ -29,7 +29,10 @@
 (setq byte-compile-warnings '(not cl-functions obsolete))
 
 (setenv "LANG" "C")     ;; メッセージの文字化け対策
-(setq-default default-text-properties '(line-height 22))    ;; fix line-height
+
+;; fix line-height for avoiding "PIKO PIKO" "dynamic face changing
+(setq-default default-text-properties '(line-height 22))
+(add-to-list 'face-font-rescale-alist '(".*Bold.*" . 0.95))
 
 ;; ----------------------------------------------------------------------
 ;; my-elisp
