@@ -1,5 +1,17 @@
 ;;; -*- coding:utf-8-unix; mode:emacs-lisp -*-
 ;;; init.el --- aka. my BONSAI thing XD
+;;;
+;;; TODO:
+;;; - [x] feat: expand-region --> expreg
+;;; - [x] feat: surround --> smartparens
+;;; - [x] feat: add xref-find-xxx and eglot-find-xxx for rust
+;;; - [x] mod: disable :underline face within evil-insert-state
+;;; - [x] mod: fix line-height for avoiding dynamic face changing
+;;; - [ ] mod: evil-visual-state comment/uncomment
+;;; - [ ] mod: discrete.el supports use-package
+;;; - [ ] mod: (setq use-package-always-defer t)		;; GNU Emacs 30.2 / 3.318 sec 2026.12.10
+;;; - [ ] mod: enable show-paren-context-when-offscreen
+;;; - [ ]
 
 ;; (setq debug-on-error t)
 ;; (setq debug-on-message "uncompressing rust-ts-mode.el.gz")
@@ -17,6 +29,7 @@
 (setq byte-compile-warnings '(not cl-functions obsolete))
 
 (setenv "LANG" "C")     ;; メッセージの文字化け対策
+(setq-default default-text-properties '(line-height 22))    ;; fix line-height
 
 ;; ----------------------------------------------------------------------
 ;; my-elisp
@@ -63,12 +76,19 @@
   "e.g., (myfont 'default) => \"Source Han Code JP N\""
   (let* ((fonts '((default  . "Source Han Code JP")
                   (default2 . "Consolas")
-                  (default3 . "Cica")
+                  ;; (default3 . "Terminus")
+                  ;; (default3 . "Saira")
+                  ;; (default3 . "Cica")
                   ;; (nerdfont . "ShureTechMono Nerd Font Mono")
-                  (nerdfont . "JetBrainsMono NF")
-                  (ui       . "x14y24pxHeadUpDaisy")
-                  (ui2      . "Krungthep")
-                  (ui3      . "Squarea")
+                  (nerdfont . "Terminess Nerd Font Mono")   ;; ttf-terminus-nerd
+                  ;; (nerdfont . "ShureSairaTechMono Nerd Font Mono")
+                  ;; (nerdfont . "JetBrainsMono NF")
+                  ;; (ui       . "x14y24pxHeadUpDaisy")
+                  ;; (ui       . "Terminus")
+                  (ui       . "Terminess Nerd Font Mono")   ;; ttf-terminus-nerd
+                  ;; (ui . "ShureTechMono Nerd Font Mono")
+                  ;; (ui      . "Squarea")
+                  ;; (ui2      . "Krungthep")
                   (posframe . "UbuntuMono Nerd Font Mono")
                   ))
          (name (cdr (assoc type fonts))))
@@ -275,6 +295,7 @@
 (global-set-key (kbd "C-3") 'my-split-window-right)
 (global-set-key (kbd "C-o") 'other-window)
 
+;; todo: need this?
 (global-set-key (kbd "M-9") 'insert-parentheses)
 (global-set-key (kbd "M-[") 'my-insert-brace2)
 (global-set-key (kbd "M-g") 'goto-line)
@@ -358,7 +379,7 @@
  (let ((font (myfont 'ui)))
    (when font
      ;; (set-face-attribute 'default            nil :family (myfont 'default3) :height my-face-adj-default)
-     (set-face-attribute 'mode-line          nil :family font :height my-face-adj-mode-line-height)     ;; defined at _mac.el or _windows.el
+     (set-face-attribute 'mode-line          nil :family font :weight 'normal :height my-face-adj-mode-line-height)     ;; defined at _mac.el or _windows.el
      (set-face-attribute 'mode-line-active   nil :inherit 'mode-line)
      (set-face-attribute 'mode-line-inactive nil :inherit 'mode-line)
      (set-face-attribute 'minibuffer-prompt  nil :family font)
@@ -426,14 +447,18 @@
    'package-archives '(("gnu" . "https://elpa.gnu.org/packages/")
                        ("melpa" . "https://melpa.org/packages/")))
   (package-initialize)
-  (require 'diminish)                ;; if you use :diminish
+  ;; (require 'diminish)                ;; if you use :diminish
   (require 'bind-key)                ;; if you use any :bind variant
   )
 
 ;; ----------------------------------------------------------------------
 ;; use-package from here
 ;; ----------------------------------------------------------------------
+;; enable lazy loading as default. need `:demand t' for immediately loading
+;; (setq use-package-always-defer t)
+
 (use-package cl-lib
+  :demand t
   :init
   (setq byte-compile-warnings '(not cl-functions obsolete))     ;; temporary
 
@@ -451,26 +476,26 @@
   :defer t
   )
 
-;; ----------------------------------------------------------------------
-(use-package theme-loader
-  ;;:disabled t
-  :after tabbar
-  :load-path "~/.emacs.d/themes"
-  :init
-  (setq theme-loader-theme 'my-doom-material)
+;; ;; ----------------------------------------------------------------------
+;; (use-package theme-loader
+;;   ;;:disabled t
+;;   :after tabbar
+;;   :load-path "~/.emacs.d/themes"
+;;   :init
+;;   (setq theme-loader-theme 'my-doom-material)
 
-  :config
-  (defun my-adv--echo-area-face (&rest _args)
-    (dolist (buf '(" *Echo Area 0*" " *Echo Area 1*"))
-      (when (get-buffer buf)
-        (with-current-buffer buf
-          (face-remap-add-relative 'default
-                                   `(:foreground (face-background ,tabbar-default) :background "black"))))))
+;;   :config
+;;   (defun my-adv--echo-area-face (&rest _args)
+;;     (dolist (buf '(" *Echo Area 0*" " *Echo Area 1*"))
+;;       (when (get-buffer buf)
+;;         (with-current-buffer buf
+;;           (face-remap-add-relative 'default
+;;                                    `(:foreground (face-background ,tabbar-default) :background "black"))))))
 
-  (advice-add 'load-theme :after #'my-adv--echo-area-face)
+;;   (advice-add 'load-theme :after #'my-adv--echo-area-face)
 
 
-  )
+;;   )
 
 ;; ----------------------------------------------------------------------
 (use-package my-doom-material-theme
@@ -693,25 +718,25 @@
 
   (defun my-mood-line-segment-which-func ()
     "Return string for the result of `which-function'."
-      (propertize (format ">%.s"
-                    (let ((s (which-function))
-                          (limit 18))
-                      (cond ((not s)
-                             "-")
-                            ((< (length s) limit)
-                             s)
-                            (t
-                             (concat (substring s 0 (min limit (length s)))
-                                     "..")))))
-                  'face 'my-mood-line-inactive-dark-face))
+      (format "|%-33.33s"
+                    (let ((s (which-function)))
+                      (if s s
+                        ""))))
 
   (defun my-mood-line-segment-cursor-position ()
     "Return string for the position of the cursor in the current buffer."
-    (format "%17s" (concat (format-mode-line "%3c:%l")
-            (propertize (format "/%d" (line-number-at-pos (point-max)))
-                        'face (if (mode-line-window-selected-p)
-                                  'my-mood-line-active-dark-face
-                                'my-mood-line-inactive-dark-face)))))
+    (format "%11s"
+            (concat (format-mode-line "%c:%l")
+                    (propertize (format "/%d" (line-number-at-pos (point-max)))
+                                'face (if (mode-line-window-selected-p)
+                                          'my-mood-line-active-dark-face
+                                        'my-mood-line-inactive-dark-face)))))
+
+    ;; (concat (format-mode-line "%3c:%4l")
+    ;;         (propertize (format "/%d" (line-number-at-pos (point-max)))
+    ;;                     'face (if (mode-line-window-selected-p)
+    ;;                               'my-mood-line-active-dark-face
+    ;;                             'my-mood-line-inactive-dark-face)))))
 
   ;; override
   (require 'mood-line-segment-vc)
@@ -1220,7 +1245,6 @@ That is, a string used to represent it on the tab bar."
 
   :config
   (evil-mode 1)
-  (evil-cleverparens-mode 1)
   ;; (evil-set-initial-state 'help-mode 'emacs)
   ;; (evil-set-initial-state 'Info-mode 'emacs)
   (evil-set-initial-state 'slime-editing-mode 'emacs)
@@ -1255,7 +1279,7 @@ That is, a string used to represent it on the tab bar."
   ;; evil keybindings
   ;; (define-key evil-normal-state-map (kbd "M-c") #'ffap)                       ; M-RET
   ;; (define-key evil-insert-state-map (kbd "M-v") #'nop)                        ; prevent paste in Mac
-  (define-key evil-visual-state-map (kbd "x") #'evil-delete)
+  ;; (define-key evil-visual-state-map (kbd "x") #'evil-delete)
 
   ;; for package-mode
   (evil-add-hjkl-bindings package-menu-mode-map 'emacs
@@ -1283,16 +1307,16 @@ That is, a string used to represent it on the tab bar."
            evil-emacs-state-cursor  `((hbar . 5) ,(face-background 'my-evil-emacs-tag-face)))
 
   ;; ----------
-  ;; currently not use
-  (defmacro define-key-evil-visual (vsel key cmd)
-    ;; FIXME giving (kbd "c") to arg key occurs not work
-    ;; FIXME giving function like (defun hoge (beg end) (interactive "r") ..) to arg cmd occurs not work
-    `(define-key evil-visual-state-map ,key
-       #'(lambda() (interactive)
-           (if (eq evil-visual-selection ,vsel)
-               (funcall ,cmd)
-             ;; (funcall ,(lookup-key evil-visual-state-map (kbd "c")))))))
-             (funcall ,(lookup-key evil-visual-state-map key))))))
+  ;; ;; currently not use
+  ;; (defmacro define-key-evil-visual (vsel key cmd)
+  ;;   ;; FIXME giving (kbd "c") to arg key occurs not work
+  ;;   ;; FIXME giving function like (defun hoge (beg end) (interactive "r") ..) to arg cmd occurs not work
+  ;;   `(define-key evil-visual-state-map ,key
+  ;;      #'(lambda() (interactive)
+  ;;          (if (eq evil-visual-selection ,vsel)
+  ;;              (funcall ,cmd)
+  ;;            ;; (funcall ,(lookup-key evil-visual-state-map (kbd "c")))))))
+  ;;            (funcall ,(lookup-key evil-visual-state-map key))))))
 
   ;; ----------
   (defun my-adv-evil-change--without-kill-new (orig-fn beg end &optional type _ &rest args)
@@ -1335,17 +1359,87 @@ That is, a string used to represent it on the tab bar."
     (goto-char (cond ((bobp) (point-max))
                      (t (point-min))))
     (goto-char (line-beginning-position)))
+  (define-key evil-normal-state-map (kbd "g g") #'my-evil-beginning/end-of-buffer)
 
   ;; ----------
-(defun my-evil-goto-char (c)
- "Move point to the next closest character C, or invoke `avy-goto-char'"
-  (interactive "c?")
-  (let ((pt (point)))
-    (ignore-errors (evil-find-char 1 c))
-    (when (= pt (point))
-      (ignore-errors (evil-find-char-backward 1 c))
+  (defun my-evil-goto-char (c)
+    "Move point to the next closest character C, or invoke `avy-goto-char'"
+    (interactive "c?")
+    (let ((pt (point)))
+      (ignore-errors (evil-find-char 1 c))
       (when (= pt (point))
-        (avy-goto-char c)))))
+        (ignore-errors (evil-find-char-backward 1 c))
+        (when (= pt (point))
+          (avy-goto-char c)))))
+
+  ;; ----------
+  (defun my-put-file-compile-flags (&optional dir)
+    "put minimum 'compile-flags.txt' for LSP () "
+    (interactive "p")
+    (let* ((file-name "compile_flags.txt")
+           (insert-default-directory t)
+           (dir (read-directory-name (concat file-name " --> ")))
+           (path (concat dir "/" file-name))
+           (lines "-xc
+-std=c17"))
+      (if (file-exists-p path)
+          (message "already exists. do nothing.")
+        (write-region lines nil path)
+        )))
+
+  ;; ----------
+  (defun my-indent-and-newline ()
+    (interactive)
+    (indent-according-to-mode)
+    (evil-ret-and-indent))
+  (define-key evil-insert-state-map (kbd "RET") #'my-indent-and-newline)
+
+  (defun my-evil-visual-eval-region (beg end)
+    (interactive "r")
+    (if (eq evil-visual-selection 'line)
+        (progn
+          (message "eval-region: %s"
+                   ;; (cond ((eq major-mode 'emacs-lisp-mode)
+                   ;;        (eval-region beg end))
+                   ;;       ((eq major-mode 'lisp-mode)
+                   ;;        (slime-eval-region beg end))))
+                   (eval-region beg end))
+          (evil-exit-visual-state))
+      (evil-forward-WORD-end)
+      (evil-backward-char)))
+  (define-key evil-visual-state-map (kbd "e") #'my-evil-visual-eval-region)
+
+  (defun my-evil-visual-write-region (beg end)
+    (interactive "r")
+    (if (eq evil-visual-selection 'line)
+        (let ((fn (read-file-name "write-region:")))
+            (write-region beg end fn))
+      (evil-forward-word-begin)))
+  (define-key evil-visual-state-map (kbd "w") #'my-evil-visual-write-region)
+
+  (defun my-evil-visual-align-region (beg end)
+    (interactive "r")
+    (when (eq evil-visual-selection 'line)
+      (align beg end)
+      (evil-exit-visual-state)
+      (message "aligned")))
+  (define-key evil-visual-state-map (kbd "A") #'my-evil-visual-align-region)
+
+  (defun my-evil-visual-comment-region (beg end)
+    (interactive "r")
+    (when (eq evil-visual-selection 'line)
+      (comment-or-uncomment-region beg end)
+      ;; (my-evil-visual-comment-region beg end)
+      (evil-exit-visual-state)))
+  (define-key evil-visual-state-map (kbd ";") #'my-evil-visual-comment-region)
+
+
+  (defun my-evil-visual-indent-region (beg end)
+    (interactive "r")
+    (when (eq evil-visual-selection 'line)
+      (indent-region beg end)
+      (evil-exit-visual-state)))
+  ;; (define-key evil-visual-state-map (kbd "i") #'my-evil-visual-indent-region)
 
   ;; ----------
   ;; motion-state-map (normal + vilual)
@@ -1447,18 +1541,7 @@ That is, a string used to represent it on the tab bar."
   (define-key evil-normal-state-map (kbd "g r") #'git-gutter:revert-hunk)       ;; git unstage
   (define-key evil-normal-state-map (kbd "g a") #'git-gutter:stage-hunk)        ;; git add
   ;; (define-key evil-normal-state-map (kbd "g p") #'what-cursor-position)         ;; g a --> g p
-  (define-key evil-normal-state-map (kbd "t") nil)  ;; at first, need to disable "t XXX"
-  (define-key evil-normal-state-map (kbd "t r") #'xref-find-references)
-  (define-key evil-normal-state-map (kbd "t d") #'xref-find-definitions)
-  (define-key evil-normal-state-map (kbd "t D") #'eglot-find-declaration)
-  (define-key evil-normal-state-map (kbd "t i") #'eglot-find-implementation)
-  (define-key evil-normal-state-map (kbd "t t") #'eglot-find-typeDefinition)
-  (define-key evil-normal-state-map (kbd "A") #'nop)                 ; unmap A
-  (define-key evil-normal-state-map (kbd "a") #'evil-append-line)    ; works as A
-  (define-key evil-normal-state-map (kbd "1 1") #'show-overlay-and-prop-and-face-at-point)
-  (define-key evil-normal-state-map (kbd "' a") #'my-copy-whole-buffer)
-  (define-key evil-normal-state-map "x" 'delete-forward-char)       ; "x" command without kill-new
-  (define-key evil-normal-state-map "X" 'delete-backward-char)      ; "X" command without kill-new
+  ;; (define-key evil-normal-state-map (kbd "t t") #'eglot-momentary-inlay-hints)
 
   ;; insert-state-map
   (define-key evil-insert-state-map (kbd "C-y") #'consult-yank-pop)
@@ -1470,11 +1553,11 @@ That is, a string used to represent it on the tab bar."
 
   ;; visual-state-map
   (define-key evil-visual-state-map (kbd "v") #'evil-visual-paste)
-  (define-key evil-visual-state-map (kbd "e") #'my-evil-visual-eval-region)
-  (define-key evil-visual-state-map (kbd "w") #'my-evil-visual-write-region)
-  (define-key evil-visual-state-map (kbd "a") #'my-evil-visual-align-region)
-  (define-key evil-visual-state-map (kbd ";") #'my-evil-visual-comment-region)
-  (define-key evil-visual-state-map (kbd "i") #'my-evil-visual-indent-region)
+  ;; (define-key evil-visual-state-map (kbd "e") #'my-evil-visual-eval-region)
+  ;; (define-key evil-visual-state-map (kbd "w") #'my-evil-visual-write-region)
+  ;; (define-key evil-visual-state-map (kbd "a") #'my-evil-visual-align-region)
+  ;; (define-key evil-visual-state-map (kbd ";") #'my-evil-visual-comment-region)
+  ;; (define-key evil-visual-state-map (kbd "i") #'my-evil-visual-indent-region)
   ;; (define-key evil-visual-state-map (kbd "g g") #'my-evil-beginning/end-of-buffer)
 
   (evil-define-key 'normal image-mode-map (kbd "i") #'image-increase-size)
@@ -1483,15 +1566,22 @@ That is, a string used to represent it on the tab bar."
   (evil-define-key 'normal image-mode-map (kbd "0") #'image-transform-fit-both)
 
   ;; my spc-map
-  (defvar spc-map (make-sparse-keymap)
-    "Custom SPC leader keymap.")
+  ;; (define-key evil-normal-state-map (kbd "SPC") nil)
+  ;; (evil-define-key 'normal global-map (kbd "SPC") nil)
+  ;; (evil-set-leader 'normal (kbd "SPC"))
+;   (defvar spc-map (make-sparse-keymap)
+;     "Custom SPC leader keymap.")
+  ;; (evil-define-key 'normal 'global (kbd "SPC") spc-map)
+  ;; (define-key evil-normal-state-map (kbd "SPC SPC") #'bm-toggle)
+  ;; (define-key evil-normal-state-map (kbd "SPC m") #'bm-toggle)
+  ;; (define-key evil-normal-state-map (kbd "SPC j") #'bm-next)
+  ;; (define-key evil-normal-state-map (kbd "SPC k") #'bm-previous)
 
   ;; (define-key spc-map (kbd "f") #'find-file)
   ;; (define-key spc-map (kbd "b") #'switch-to-buffer)
   ;; (define-key spc-map (kbd "k") #'kill-current-buffer)
 
   ;; normal / motion ステートの SPC に割り当て
-  (evil-define-key '(normal motion) 'global (kbd "SPC") spc-map)
 
   ;; macrostep
   ;; (add-to-list 'evil-emacs-state-modes 'macrostep-mode)
@@ -1510,61 +1600,6 @@ That is, a string used to represent it on the tab bar."
   ;;   (evil-define-key 'normal macrostep-keymap (kbd "p") 'macrostep-prev-macro)
   ;;   (evil-define-key 'normal macrostep-keymap (kbd "q") 'macrostep-collapse-all)
   ;;   (evil-define-key 'normal macrostep-keymap (kbd "C-c C-c") 'macrostep-collapse-all)))
-
-  ;; ----------
-  (defun my-put-file-compile-flags (&optional dir)
-    "put minimum 'compile-flags.txt' for LSP () "
-    (interactive "p")
-    (let* ((file-name "compile_flags.txt")
-           (insert-default-directory t)
-           (dir (read-directory-name (concat file-name " --> ")))
-           (path (concat dir "/" file-name))
-           (lines "-xc
--std=c17"))
-      (if (file-exists-p path)
-          (message "already exists. do nothing.")
-        (write-region lines nil path)
-        )))
-
-  (defun my-evil-visual-eval-region (beg end)
-    (interactive "r")
-    (if (eq evil-visual-selection 'line)
-        (progn
-          (message "eval-region: %s"
-                   ;; (cond ((eq major-mode 'emacs-lisp-mode)
-                   ;;        (eval-region beg end))
-                   ;;       ((eq major-mode 'lisp-mode)
-                   ;;        (slime-eval-region beg end))))
-                   (eval-region beg end))
-          (evil-exit-visual-state))
-      (evil-forward-WORD-end)
-      (evil-backward-char)))
-
-  (defun my-evil-visual-write-region (beg end)
-    (interactive "r")
-    (if (eq evil-visual-selection 'line)
-        (let ((fn (read-file-name "write-region:")))
-            (write-region beg end fn))
-      (evil-forward-word-begin)))
-
-  (defun my-evil-visual-align-region (beg end)
-    (interactive "r")
-    (when (eq evil-visual-selection 'line)
-      (align beg end)
-      (evil-exit-visual-state)
-      (message "aligned")))
-
-  (defun my-evil-visual-comment-region (beg end)
-    (interactive "r")
-    (when (eq evil-visual-selection 'line)
-      (comment-or-uncomment-region beg end)
-      (evil-exit-visual-state)))
-
-  (defun my-evil-visual-indent-region (beg end)
-    (interactive "r")
-    (when (eq evil-visual-selection 'line)
-      (indent-region beg end)
-      (evil-exit-visual-state)))
 
   ;; ----------
   (defun my-evil-visual-narrow-to-region (beg end)
@@ -1896,7 +1931,79 @@ If COUNT is given, move COUNT - 1 lines downward first."
         (insert s)
         (forward-char -1))))
 
-  (define-key evil-normal-state-map (kbd "C-t") 'my-evil-swap-chars)
+  ;; ;; ---------------------
+  ;; ;; For gd (evil-goto-definition) and gh (evil-jump-backward)
+  ;; ;; - set opened buffer to read only
+  ;; ;; - close opened buffer before going back
+  ;; (setq evil-goto-definition-functions
+  ;;       '(evil-goto-definition-xref
+  ;;         evil-goto-definition-imenu
+  ;;         evil-goto-definition-search))
+
+  ;; (defvar-local my/gd-opened-buffer-p nil
+  ;;   "Non-nil if this buffer was newly opened by definition jump.")
+
+  ;; (defvar my/gd-in-progress nil)
+  ;; (defvar my/gd-pre-jump-buffers nil)
+  ;; (defvar my/gd-origin-buffer nil)
+
+  ;; (defvar my/gd-origin-stack nil)
+
+  ;; ;; 1. gd 開始時に状態を記録
+  ;; (defun my/evil-gd-before (&rest _)
+  ;;   (setq my/gd-in-progress t
+  ;;         my/gd-pre-jump-buffers (buffer-list)
+  ;;         my/gd-origin-buffer (current-buffer)))
+
+  ;; (advice-add 'evil-goto-definition :before #'my/evil-gd-before)
+
+  ;; ;; 2. ジャンプ完了時に readonly 化 ＋ 戻り先をスタックに積む
+  ;; (defun my/xref-pop-to-location-after (&rest _)
+  ;;   (when my/gd-in-progress
+  ;;     (setq my/gd-in-progress nil)
+  ;;     (sleep-for 0.0001)
+  ;;     (let ((new-buffer (current-buffer)))
+  ;;       (when (and (not (eq my/gd-origin-buffer new-buffer))
+  ;;                  (not (memq new-buffer my/gd-pre-jump-buffers)))
+  ;;         (setq-local my/gd-opened-buffer-p t)
+  ;;         (read-only-mode 1)
+  ;;         ;; 戻り先のバッファをスタックに記録
+  ;;         (push my/gd-origin-buffer my/gd-origin-stack)))
+  ;;     (setq my/gd-origin-buffer nil
+  ;;           my/gd-pre-jump-buffers nil)))
+
+  ;; (advice-add 'xref-pop-to-location :after #'my/xref-pop-to-location-after)
+
+  ;; ;; 3. gh (evil-jump-backward) 実行時の処理
+  ;; (defun my/evil-jump-backward-around (orig-fn &rest args)
+  ;;   (let ((prev-buffer (current-buffer)))
+  ;;     ;; 現在いるバッファが「gd で新しく開かれたバッファ」のときだけ戻る処理を実行
+  ;;     (if (buffer-local-value 'my/gd-opened-buffer-p prev-buffer)
+  ;;         (progn
+  ;;           (apply orig-fn args)
+  ;;           (sleep-for 0.0001)
+  ;;           (when (and (not (eq prev-buffer (current-buffer)))
+  ;;                      (buffer-live-p prev-buffer))
+  ;;             (pop my/gd-origin-stack)
+  ;;             (kill-buffer prev-buffer)))
+  ;;       ;; すでに元のバッファに戻っている場合は何もしない（過去の無関係な履歴へ遡らない）
+  ;;       (user-error "Already at origin buffer."))))
+
+  ;; (advice-add 'evil-jump-backward :around #'my/evil-jump-backward-around)
+
+  ;; ---------------------
+  ;; ;; x: delete without kill-new
+  ;; ;; d: delete with kill-new (still vanilla `evil-delete`)
+  ;; (evil-define-operator my-evil-delete-without-kill-new (beg end type _register yank-handler)
+  ;;   (interactive "<R><x><y>")
+  ;;   (evil-delete beg end type ?_ yank-handler))	;; --> blackhole register
+  ;;
+  ;; (define-key evil-normal-state-map "x" 'my-evil-delete-without-kill-new)
+  ;; (define-key evil-visual-state-map "x" 'my-evil-delete-without-kill-new)
+
+  ;; ---------------------
+  ;; ---------------------
+  ;; ---------------------
 )
 
 ;; ----------------------------------------------------------------------
@@ -1906,6 +2013,7 @@ If COUNT is given, move COUNT - 1 lines downward first."
   :config
   (evil-collection-init '(help calc edebug dired info apropos custom
                                  corfu
+                                 evil-collection-consult-jump-list
                                  neotree slime ediff magit))
 
   ;; ;; optional: this is the evil state that evil-magit will use
@@ -1954,62 +2062,51 @@ If COUNT is given, move COUNT - 1 lines downward first."
   :config
   ;; (defalias #'forward-evil-word #'forward-evil-symbol) ;; CAUTION!! `'evil-little-word' does NOT working
 
-(defun my-forward-evil-symbol ()
-  (interactive)
-  (unless (= (char-syntax (char-after)) ?w)
-    (forward-char +1))
-  (forward-evil-symbol +2)
-  (forward-evil-symbol -1))
-
-(defun my-backward-evil-symbol ()
-  (interactive)
-  (forward-evil-symbol -1))
-
-(defun my-forward-evil-symbol-end ()
-  (interactive)
-  (let ((pt (point)))
-    (unless (and (= (char-syntax (char-after)) ?w)
-                 (= (char-syntax (char-after (1+ (point)))) ?w))
+  (defun my-forward-evil-symbol ()
+    (interactive)
+    (unless (= (char-syntax (char-after)) ?w)
       (forward-char +1))
-    (forward-evil-symbol +1)
-    (evil-backward-little-word-end)))
+    (forward-evil-symbol +2)
+    (forward-evil-symbol -1))
 
-(defun my-evil-forward-little-word-begin ()
+  (defun my-backward-evil-symbol ()
+    (interactive)
+    (forward-evil-symbol -1))
+
+  (defun my-forward-evil-symbol-end ()
+    (interactive)
+    (let ((pt (point)))
+      (unless (and (= (char-syntax (char-after)) ?w)
+                   (= (char-syntax (char-after (1+ (point)))) ?w))
+        (forward-char +1))
+      (forward-evil-symbol +1)
+      (evil-backward-little-word-end)))
+
+  (defun my-evil-forward-little-word-begin ()
     (interactive)
     (evil-forward-little-word-begin +1)
     (unless (= (char-syntax (char-after)) ?w) (forward-char +1))
     )
 
-(defun my-evil-backward-kill-word ()
-  (interactive)
-  (let ((end (point)))
-    (forward-evil-little-word -1)
-    (evil-delete (point) end)))
+  (defun my-evil-backward-kill-word ()
+    (interactive)
+    (let ((end (point)))
+      (forward-evil-little-word -1)
+      (evil-delete (point) end)))
 
   ;; (define-key evil-normal-state-map (kbd "w") 'my-forward-evil-symbol)
   ;; (define-key evil-normal-state-map (kbd "b") 'my-backward-evil-symbol)
   ;; (define-key evil-normal-state-map (kbd "e") 'my-forward-evil-symbol-end)
-  (evil-define-key 'motion prog-mode-map (kbd "g w") 'my-evil-forward-little-word-begin)
   (evil-define-key 'normal prog-mode-map (kbd "g w") 'my-evil-forward-little-word-begin)
   (evil-define-key 'motion prog-mode-map (kbd "g e") 'evil-forward-little-word-end)
-  (evil-define-key 'motion prog-mode-map (kbd "g b") 'evil-backward-little-word-begin)
+  ;; (evil-define-key 'motion prog-mode-map (kbd "g b") 'evil-backward-little-word-begin)
 
   (global-set-key "\M-h" 'my-evil-backward-kill-word)
   )
 
 ;; ----------------------------------------------------------------------
-(use-package evil-cleverparens
-  :config
-  (use-package evil-cleverparens-text-objects)
-  :bind (:map evil-cleverparens-mode-map
-              ("M-l" . nil)
-              ("a" . nil))
-  ;; todo
-  )
-
-;; ----------------------------------------------------------------------
 (use-package evil-lion
-  :disabled
+  :disabled t
   :ensure t
   :after evil
   :config
@@ -2190,12 +2287,15 @@ Besides, it can be Specified top directory to search using prefix-argument, e.g.
   ;; -----------------
   (defun my-consult-line ()
     (interactive)
-    (cond ((and buffer-file-name
-                (string= (file-name-nondirectory buffer-file-name)
-                         "init.el"))
-           (add-to-history 'consult--line-history "(use-package "))
-          (t (ignore)))
-    (consult-line (thing-at-point 'symbol) 1))
+    (when (and buffer-file-name
+               (string= (file-name-nondirectory buffer-file-name)
+                        "init.el"))
+      (add-to-history 'consult--line-history "(use-package "))
+
+    (add-to-history 'consult--line-history (thing-at-point 'symbol t))
+    (consult-line "" 1))
+
+  (define-key evil-normal-state-map (kbd "M-l") #'my-consult-line)
 
   (set-face-attribute 'consult-line-number-prefix nil :inherit 'consult-line-number)
 
@@ -2327,7 +2427,7 @@ alternative, you can run `embark-export' from commands like `M-x' and
   ;; ----
   :bind (("M-r" . consult-recent-file)
          ("M-g" . my-consult-git-gutter-hunk)
-         ("M-l" . my-consult-line-at-point)
+         ("M-l" . my-consult-line)
          ("M-a" . my-consult-apropos-at-point)
          ("M-o" . my-consult-ripgrep-command)
          ;; ("C-x C-f" . my-consult-file-only)
@@ -2734,13 +2834,13 @@ targets."
   )
 
 ;; -----------
-(defun my/consult-find ()
+(defun my-consult-find-command ()
   "Like `affe-find`, but always prompt for a directory."
   (interactive)
   (let ((current-prefix-arg '(4)))   ;; simulate C-u
-    (call-interactively #'consult-find))
+    (call-interactively #'consult-find)))
 
-(global-set-key (kbd "M-k") #'my/consult-find))
+;; (global-set-key (kbd "M-k") #'my-consult-find-command))
 
 ; (use-package avy
 ;   :config
@@ -3194,6 +3294,7 @@ targets."
   )
 ;; ----------------------------------------------------------------------
 (use-package diminish
+  :disabled t
   :config
   (defmacro diminish-minor-mode (file mode &optional new-name)
     "https://github.com/larstvei/dot-emacs/blob/master/init.org"
@@ -3361,7 +3462,9 @@ targets."
   :hook (prog-mode . smartparens-mode)
   :config
   (electric-pair-mode -1)	;; to avoid coflict
-
+  (show-paren-mode 1)
+  (setq show-paren-context-when-offscreen 'overlay)
+  ;; (set-face-attribute 'blink-matching-paren-offscreen nil :inverse-video t :foreground "yellow")
   (sp-pair "`" "`")
 
   (defun my-sp-wrap-with-char (&optional arg)
@@ -4502,6 +4605,13 @@ See URL `https://github.com/htacg/tidy-html5'."
   )
 
 ;; ----------------------------------------------------------------------
+
+(use-package flymake-collection
+  :config
+
+  )
+
+;; ----------------------------------------------------------------------
 (use-package super-save
   :ensure t
   :config
@@ -4717,8 +4827,13 @@ Thx to https://qiita.com/duloxetine/items/0adf103804b29090738a"
   (advice-add 'eglot-completion-at-point :around #'cape-wrap-buster)    ;; forcely clear cache for lsp-server
   )
 
+;; ---------------------
+;; ---------------------
+;; ---------------------
+
 ;; ----------------------------------------------------------------------
 (use-package yasnippet
+  :disabled t
   :defer t
   :commands (yas-new-snippet)
   :hook (snippet-mode . my-yas-keybindings)
@@ -4828,6 +4943,7 @@ file local variable `yas-table', rather than
 
 ;; ----------------------------------------------------------------------
 (use-package yasnippet-capf
+  :disabled t
   :load-path "~/.emacs.d/elisp/yasnippet-capf"
   :config
 
@@ -5076,7 +5192,7 @@ file local variable `yas-table', rather than
     (call-interactively #'eglot-x-expand-macro)
     (goto-char 0))
 
-  (define-key evil-normal-state-map (kbd "t m") #'my-eglot-x-expand-macro)
+  (evil-define-key 'normal rust-ts-mode-map (kbd "t m") #'my-eglot-x-expand-macro)
   )
 
 ;; ----------------------------------------------------------------------
@@ -5351,13 +5467,14 @@ file local variable `yas-table', rather than
 
 ;; ----------------------------------------------------------------------
 (use-package jumplist
-  :ensure t
+  :disabled t
   :config
   ;; (define-key evil-motion-state-map (kbd "g p") 'jumplist-previous)
   ;; (define-key evil-motion-state-map (kbd "g n") 'jumplist-next)
   (global-set-key (kbd "C->") 'jumplist-next)
 
   (setq jumplist-hook-commands '(
+          avy-goto-char-in-line-timer   ;; todo refactor
           avy-goto-char-timer
           evilmi-jump-items
           isearch-forward isearch-backward
@@ -5387,6 +5504,7 @@ file local variable `yas-table', rather than
 
 
 ;; ----------------------------------------------------------------------
+;; todo: remove
 (use-package add-node-modules-path
   :hook (js-mode js2-mode)
   )
@@ -5408,6 +5526,7 @@ file local variable `yas-table', rather than
 (use-package minibuffer-timer)
 
 ;; ----------------------------------------------------------------------
+;; todo: enable in arch
 (use-package vterm
   :disabled t                ;; Vterm はWindowsでは非推奨っぽいので使わない
   ;; :if (string= window-system "ns")
@@ -5662,6 +5781,7 @@ For example, `consult-recent-file' try to embed its preview into popper window i
 ;; https://gist.github.com/jordonbiondo/6385874a70420b05de18
 ;; e.g. M-x consult-imenu RET use evil
 (use-package imenu
+  :defer t
   :config
   (defun zakame/imenu-use-package ()
     (add-to-list 'imenu-generic-expression
@@ -5671,9 +5791,27 @@ For example, `consult-recent-file' try to embed its preview into popper window i
   )
 
 ;; ----------------------------------------------------------------------
+(use-package hl-line
+  :hook (after-init . global-hl-line-mode)
+  :config
+  (defun my-hl-line-insert-state-enter ()
+    (set-face-attribute 'hl-line nil :underline nil)
+    (when (overlayp global-hl-line-overlay)
+      (overlay-put global-hl-line-overlay 'priority 1000)))
+
+  (defun my-hl-line-insert-state-exit ()
+    (set-face-attribute 'hl-line nil :underline 'unspecified)
+    (when (overlayp global-hl-line-overlay)
+      (overlay-put global-hl-line-overlay 'priority -50)))
+
+  (add-hook 'evil-insert-state-entry-hook #'my-hl-line-insert-state-enter)
+  (add-hook 'evil-insert-state-exit-hook #'my-hl-line-insert-state-exit)
+  )
+
+;; ----------------------------------------------------------------------
 (use-package my-backup
   :load-path "elisp"
-  :defer 3
+  :defer 10
 
   :config
   (setq my-backup-directory "~/bak")
@@ -5889,6 +6027,35 @@ For example, `consult-recent-file' try to embed its preview into popper window i
   )
 
 ;; ----------------------------------------------------------------------
+(use-package compile    ;; compilation-mode
+  ;; :bind (("q" . kill-buffer))
+  )
+
+(use-package which-key
+  :config
+  (defun my/which-key-show-prefix (prefix-str)
+    "指定したプレフィクスキー (例: \"SPC\", \"g\", \"C-x\") のバインド一覧を表示する。"
+    (interactive "sPrefix key: ")
+    (let* ((keys (kbd prefix-str))
+           ;; 現在の状態（Evilのnormal/insert等やマイナーモード含む）からプレフィクス先のマップを取得
+           (map (key-binding keys)))
+      (if (keymapp map)
+          (which-key-show-keymap (intern prefix-str) map)
+        (message "Prefix '%s' is not a keymap." prefix-str))))
+
+(define-key evil-normal-state-map (kbd "<f1>")
+  (lambda () (interactive) (my/which-key-show-prefix "SPC")))
+
+  ;; (defvar my-which-key-enable-keys '("t" "g"))
+
+  ;; (dolist (k my-which-key-enable-keys)
+  ;;   (evil-define-key 'normal 'global (kbd k)
+  ;;     (lambda ()
+  ;;       (interactive)
+  ;;       (which-key-show-keymap 'my-leader-map))))
+  )
+
+;; ----------------------------------------------------------------------
 ;; emacs lisp reference manual (Japanese)
 ;;
 ;; todo does not work!
@@ -6056,10 +6223,10 @@ increment."
              (lambda ()
                ;; (message "初回アイドル時の処理")
 
-               ;; show emacs version and startup time in mini-buffer
-               (message "%s / %.3f sec"
-                        (substring (version) 0 14)
-                        (float-time (time-subtract after-init-time before-init-time)))
-               ))))
+  ;; show emacs version and startup time in mini-buffer
+  (message "%s / %.3f sec"
+           (substring (version) 0 14)
+           (float-time (time-subtract after-init-time before-init-time)))
+  ))))
 
 ;;; init.el ends here

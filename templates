@@ -18,14 +18,23 @@ emacs-lisp-mode
 ;; ---------------------
 rust-ts-mode
 (-- "// ---------------------")
-(\# "#[" p "(" p ")]")
-(\#deri "#[derive(" p ")]")
-(\#derd "#[derive(Debug)]\n")
-(\#dead "#![allow(dead_code)]\n")
-(impl-for "impl " p " for " p " {\n" p "}\n")
-(pl "println!(\"{" p "}\", " p ");\n")
-(dp "dp!(" p ");\n")
-
+(-\# "#[" p "(" p ")]")
+(-\#deri "#[derive(" p ")]")
+(-\#derd "#[derive(Debug)]\n")
+(-\#dead "#![allow(dead_code)]\n")
+(-impl-for "impl " p " for " p " {\n" p "}\n")
+(-pl "println!(\"{" p "}\", " p ");\n")
+(-dp "dp!(" p ");\n")
+(-test "#[cfg(test)]\n"
+ "mod tests {\n"
+ "\tuse super::*;\n"
+ "\n"
+ "\t#[test]\n"
+ "\tfn test_" p "() {\n"
+ "\t\t" p "\n"
+ "\t}\n"
+ "} // mod tests\n"
+ )
 ;; ---------------------
 html-ts-mode
 (-- "<!-- " p " -->")

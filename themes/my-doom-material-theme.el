@@ -234,6 +234,7 @@ Can be an integer to determine the exact padding."
    ;; (show-paren-match :background black)
    ;; (show-paren-match :background "#2A537E")
    (show-paren-match :box `(:line-width (-1 . -1) :color "yellow") :weight 'bold) ;; ok
+   (blink-matching-paren-offscreen :inherit 'show-paren-match)
    ;; (paren-face-match :foreground 'unspecified :background dark-yellow)
    ;; (sp-show-pair-match-face :background dark-yellow)
 

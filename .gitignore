@@ -10,6 +10,7 @@ GTAGS
 url/*
 .cache/*
 auto-save-list/*
+eshell/lastdir/*
 \.scratch-log*
 \.persistent-scratch
 scratch-log*
